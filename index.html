@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>아이랑 어디갈까? 대시보드 · 현황판</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #14212d;
+      --muted: #5b6875;
+      --line: #d9e0e8;
+      --accent: #1f5bd8;
+      --accent-soft: #eaf1ff;
+      --done: #176b45;
+      --done-soft: #e6f4ec;
+      --todo: #6b4bc4;
+      --todo-soft: #efe9fb;
+      --warn: #94540a;
+      --warn-soft: #fff2df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.7;
+    }
+
+    .board {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.3;
+    }
+
+    .owner {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      line-height: 1.4;
+    }
+
+    .one-line {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    caption {
+      caption-side: top;
+      padding: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 11px 13px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: 0.85rem;
+    }
+
+    tbody tr:nth-child(even) { background: #f8fafc; }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status.done {
+      background: var(--done-soft);
+      border-color: #b9dcc8;
+      color: var(--done);
+    }
+
+    .status.todo {
+      background: var(--todo-soft);
+      border-color: #d8cbf0;
+      color: var(--todo);
+    }
+
+    .status.unknown {
+      background: var(--warn-soft);
+      border-color: #f0d7b4;
+      color: var(--warn);
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .block-grid h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .block-grid ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .block-grid li + li { margin-top: 6px; }
+
+    #links a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    #links li + li { margin-top: 6px; }
+
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tabs-left {
+      display: grid;
+      gap: 6px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      font: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .content > section { margin-bottom: 16px; }
+
+    .content > section:last-child { margin-bottom: 0; }
+
+    .status.today {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card p { margin: 0; }
+    .card-label, .card-sub { color: var(--muted); font-size: 0.85rem; }
+    .card-value { font-size: 1.2rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: 8px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      appearance: none;
+      background: var(--line);
+    }
+
+    progress::-webkit-progress-bar { background: var(--line); }
+    progress::-webkit-progress-value { background: var(--done); }
+    progress::-moz-progress-bar { background: var(--done); }
+
+    .timeline { list-style: none; margin: 0; padding: 0; }
+
+    .step {
+      position: relative;
+      padding: 12px 14px 12px 40px;
+      border-radius: 12px;
+      word-break: keep-all;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .step:first-child::before { top: 24px; }
+    .step:last-child::before { bottom: auto; height: 24px; }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 18px;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    .step.done::after { background: var(--done); border-color: var(--done); }
+    .step.today { background: var(--accent-soft); }
+    .step.today::after { background: var(--accent); border-color: var(--accent); }
+    .step-head { display: flex; align-items: center; gap: 8px; }
+    .step p { margin: 4px 0 0; }
+    .step-goal { font-weight: 700; }
+    .step-check { color: var(--muted); font-size: 0.9rem; }
+
+    .hero, .content > section { box-shadow: 0 2px 10px rgba(20, 33, 45, 0.05); }
+
+    .tab-btn { min-height: 44px; }
+    .tab-btn:hover { border-color: var(--accent); }
+
+    .tab-btn:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 860px) {
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout { grid-template-columns: 1fr; }
+      .tabs-left {
+        position: static;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(140px, 1fr);
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .board { padding: 20px 14px 40px; }
+      .hero, section { padding: 18px 16px; }
+      .block-grid { grid-template-columns: 1fr; }
+      table { min-width: 560px; }
+    }
+
+    @media (max-width: 420px) {
+      .summary { grid-template-columns: 1fr; }
+    }
+      .goal-table th, .goal-table td { word-break: keep-all; vertical-align: middle; }
+    .goal-table td:last-child { white-space: nowrap; }
+    .goal-table .status { margin: 2px 0; }
+    .goal-table small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="hero">
+      <p class="eyebrow">우리 가족 나들이 프로젝트 · 작업 현황판</p>
+      <h1>이번 주말, 아이랑 어디갈까?</h1>
+      <p class="owner">만든 사람: 육아빠 김남영 · 함께한 AI: 계획, 개발, 리뷰, 평가, 문서 담당</p>
+    </header>
+
+    <div class="summary">
+      <div class="card">
+        <p class="card-label">로드맵 진행</p>
+        <p class="card-value" id="progress-text">1 / 5 완료</p>
+        <progress id="progress-bar" value="1" max="5" aria-label="로드맵 진행률"></progress>
+      </div>
+      <div class="card">
+        <p class="card-label">오늘 할 일 · Day 4</p>
+        <p class="card-value">테스트 10건을 채점하고 1차 · 2차 점수를 냈다</p>
+      </div>
+      <div class="card">
+        <p class="card-label">신청완료</p>
+        <p class="card-value">0건</p>
+        <p class="card-sub">목표 1건 이상</p>
+      </div>
+      <div class="card">
+        <p class="card-label">막힌 것</p>
+        <p class="card-value">없음</p>
+      </div>
+    </div>
+
+    <div class="layout">
+      <nav class="tabs-left" aria-label="현황판 항목">
+        <button class="tab-btn" type="button" data-target="task" aria-pressed="true">1. 과제 한 줄</button>
+        <button class="tab-btn" type="button" data-target="current-target" aria-pressed="false">2. 지금과 목표</button>
+        <button class="tab-btn" type="button" data-target="roadmap" aria-pressed="false">3. 로드맵</button>
+        <button class="tab-btn" type="button" data-target="blockers" aria-pressed="false">4. 막힌 것과 도움이 필요한 것</button>
+        <button class="tab-btn" type="button" data-target="links" aria-pressed="false">5. 결과물 링크</button>
+      </nav>
+      <div class="content">
+
+    <section id="task" aria-labelledby="task-title">
+      <h2 id="task-title">1. 과제 한 줄</h2>
+      <p class="one-line">고민은 끝, 남는 시간 아이랑 신나게 놀아요</p>
+      <p class="muted">44개월 아이와 갈 만한 서울·경기 나들이 장소를 골라 줘요. 이번 주 목표는 한 곳 이상 신청하거나 다녀오기예요.</p>
+    </section>
+
+    <section id="current-target" aria-labelledby="current-title">
+      <h2 id="current-title">2. 지금과 목표</h2>
+      <div class="table-wrap">
+        <table class="goal-table">
+          <caption>처음 세운 목표를 얼마나 이뤘는지 보여줘요.</caption>
+          <thead>
+            <tr>
+              <th scope="col">무엇을 보나요</th>
+              <th scope="col">지금</th>
+              <th scope="col">목표</th>
+              <th scope="col">확인 방법</th>
+              <th scope="col">점수</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>갈 곳 찾는 시간</strong></td>
+              <td>하루 30분<small>앱을 쓰기 전</small></td>
+              <td>하루 10분 이하</td>
+              <td>앱을 열고 갈 곳을 정할 때까지 시간 재기</td>
+              <td><span class="status unknown">아직 안 쟀어요</span></td>
+            </tr>
+            <tr>
+              <td><strong>신청하거나 다녀온 곳</strong></td>
+              <td>0건</td>
+              <td>1건 이상</td>
+              <td>앱의 "전체 참여건수" 보기</td>
+              <td><span class="status unknown">진행 중 0/1</span></td>
+            </tr>
+            <tr>
+              <td><strong>장소 정보 확인</strong></td>
+              <td>2026-12-23 확인</td>
+              <td>7일마다 확인</td>
+              <td>앱의 "마지막 확인" 날짜 보기</td>
+              <td><span class="status done">달성 1/1</span></td>
+            </tr>
+            <tr>
+              <td><strong>추천 결과 테스트</strong></td>
+              <td>1차 9건 → 2차 10건 통과<small>기대 답 3건도 공식 정보에 맞게 고침</small></td>
+              <td>10건 모두 통과</td>
+              <td>조건 10가지를 넣고 기대 답과 비교</td>
+              <td><span class="status unknown">1차 9/10</span><br><span class="status done">2차 10/10</span></td>
+            </tr>
+            <tr>
+              <td><strong>채점 연습 (메일 분류)</strong></td>
+              <td>1차 4건 → 2차 12건 정답<small>처음 보는 메일은 8건 중 6건</small></td>
+              <td>모두 정답</td>
+              <td>AI가 나눈 결과를 정답과 비교</td>
+              <td><span class="status unknown">1차 4/12</span><br><span class="status done">2차 12/12</span><br><span class="status unknown">새 메일 6/8</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>고친 방법:</strong> 1차에서 틀린 5번은 갈 수 없는 키즈카페를 추천했어요. 공식 정보를 확인해 운영이 끝난 키즈카페를 빼고, 나머지 장소의 나이·요금·휴관일도 고친 뒤 다시 테스트했어요.</p>
+      <p class="note">초록색은 목표를 이룬 것, 주황색은 아직 진행 중인 것이에요.</p>
+    </section>
+
+    <section id="roadmap" aria-labelledby="roadmap-title">
+      <h2 id="roadmap-title">3. 로드맵</h2>
+      <ol class="timeline">
+        <li class="step done">
+          <div class="step-head"><strong>Day 2</strong> <span class="status done">완료</span></div>
+          <p class="step-goal">주제와 에이전트 팀</p>
+          <p class="step-check">확인한 것: 과제 범위, 에이전트 역할과 규칙, 첫 입력과 기준</p>
+        </li>
+        <li class="step done">
+          <div class="step-head"><strong>Day 3</strong> <span class="status done">완료</span></div>
+          <p class="step-goal">아이와 갈 곳을 모아 대시보드까지 만드는 작업용 스킬 만들기</p>
+          <p class="step-check">확인한 것: 조건별 장소 추천, 신청완료·다녀옴 기록, 정보 확인일 표시</p>
+        </li>
+        <li class="step done">
+          <div class="step-head"><strong>Day 4</strong> <span class="status done">완료</span></div>
+          <p class="step-goal">테스트 10건을 채점하고 1차 · 2차 점수를 냈다</p>
+          <p class="step-check">확인한 것: 메일 점수 3개, 테스트 10건, 고친 방법 1개, 2차 점수</p>
+        </li>
+        <li class="step todo">
+          <div class="step-head"><strong>Day 5</strong> <span class="status todo">예정</span></div>
+          <p class="step-goal">GitHub에 올리고 발표 준비</p>
+          <p class="step-check">확인할 것: 이름 등 개인정보 점검, GitHub 링크 열어 보기, 발표 자료와 리허설</p>
+        </li>
+        <li class="step todo">
+          <div class="step-head"><strong>Day 6</strong> <span class="status todo">예정</span></div>
+          <p class="step-goal">발표</p>
+          <p class="step-check">확인할 것: 대시보드 시연, 30분에서 줄어든 시간 소개, 질문 대응</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="blockers" aria-labelledby="blockers-title">
+      <h2 id="blockers-title">4. 막힌 것과 도움이 필요한 것</h2>
+      <div class="block-grid">
+        <div>
+          <h3>막힌 것</h3>
+          <p>없음</p>
+        </div>
+        <div>
+          <h3>도움이 필요한 것</h3>
+          <p>없음</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="links" aria-labelledby="links-title">
+      <h2 id="links-title">5. 결과물 링크</h2>
+      <ul>
+        <li><a href="app/index.html">app/index.html</a> — 아이랑 어디갈까? 대시보드. 조건을 골라 장소를 추천받고 신청·방문을 기록하는 최종 결과물</li>
+        <li><a href="topic.html">topic.html</a> — 주제 페이지. 사용자, 목적, 입력과 출력, 성공 기준</li>
+        <li><a href="agents-plan.md">agents-plan.md</a> — 에이전트 계획표. AI 에이전트 6개의 역할과 규칙</li>
+        <li><a href="%EC%95%84%EC%9D%B4%EB%9E%91%20%EA%B0%88%20%EA%B3%B3%20%EC%88%98%EC%A7%91/SKILL.md">SKILL.md</a> — 작업용 스킬. 입력 정리부터 대시보드 검증까지의 작업 순서</li>
+        
+      </ul>
+    </section>
+      </div>
+    </div>
+    </div>
+  </main>
+
+    <script>
+      (function () {
+        var tabs = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.content > section');
+
+        function activate(id) {
+          tabs.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', String(btn.dataset.target === id));
+          });
+          panels.forEach(function (panel) {
+            panel.hidden = panel.id !== id;
+          });
+        }
+
+        function fromHash() {
+          var id = location.hash.slice(1);
+          var known = Array.prototype.some.call(tabs, function (btn) {
+            return btn.dataset.target === id;
+          });
+          activate(known ? id : 'task');
+        }
+
+        tabs.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activate(btn.dataset.target);
+            history.replaceState(null, '', '#' + btn.dataset.target);
+          });
+        });
+
+        window.addEventListener('hashchange', fromHash);
+        activate('task');
+        var total = document.querySelectorAll('#roadmap .status').length;
+        var done = document.querySelectorAll('#roadmap .status.done').length;
+        var percent = total ? Math.round(done / total * 100) : 0;
+        document.getElementById('progress-text').textContent = done + ' / ' + total + ' 완료 (' + percent + '%)';
+        var bar = document.getElementById('progress-bar');
+        bar.max = total || 1;
+        bar.value = done;
+
+        fromHash();
+      })();
+    </script>
+
+  <footer>이 현황판은 외부 라이브러리 없이 만든 HTML 한 파일이에요.</footer>
+</body>
+</html>

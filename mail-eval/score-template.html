@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메일 분류 채점 도구</title>
+<style>
+  :root{--accent:#5B52FF;--ok:#1f7a4d;--bad:#c2331f;--line:#d9dde6;--soft:#f5f6fa;--text:#1b2230;--sub:#5d6678}
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 24px 64px;background:#fff;color:var(--text);font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:17px;line-height:1.55}
+  main{max-width:1100px;margin:0 auto}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+  .lead{margin:0 0 22px;color:var(--sub)}
+  .rule{border:1.5px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;background:var(--soft);padding:12px 16px;margin:0 0 22px}
+  .rule b{color:var(--accent)}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px}
+  .box{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+  .box h2{font-size:18px;margin:0 0 8px}
+  .box input[type=file]{width:100%;font-size:15px}
+  .box textarea{width:100%;height:90px;margin-top:8px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  .box small{display:block;margin-top:6px;color:var(--sub);font-size:14px}
+  .name{color:var(--accent);font-weight:700;word-break:break-all}
+  button{font:inherit;font-weight:700;border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:8px 22px;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  #msg{margin:14px 0 0;color:var(--bad);font-weight:700}
+  #sum{display:none;margin:22px 0 14px;align-items:baseline;gap:18px;flex-wrap:wrap}
+  #sum .score{font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--accent)}
+  #sum .score small{font-size:24px;color:var(--text);font-weight:700}
+  #sum .more{font-size:19px;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th,td{border-bottom:1.5px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-size:15px;color:var(--sub)}
+  td.id{font-weight:700;white-space:nowrap}
+  td.cell small{display:block;color:var(--sub);font-size:14px}
+  td.cell.diff{background:#fdeeea}
+  td.cell.diff .mine{color:var(--bad);font-weight:700;text-decoration:line-through}
+  td.cell.diff .gold{color:var(--ok);font-weight:700}
+  td.res{font-weight:800;white-space:nowrap}
+  tr.right td.res{color:var(--ok)}
+  tr.wrong td.res{color:var(--bad)}
+  tr.wrong td.id{color:var(--bad)}
+  .notes{margin:14px 0 0;color:var(--sub);font-size:15px}
+  @media (max-width:760px){.pick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>메일 분류 채점 도구</h1>
+  <p class="lead">내가 만든 결과 파일과 정답 파일을 올리면 메일마다 맞음과 틀림을 보여 줍니다. 파일은 이 화면 밖으로 나가지 않습니다.</p>
+  <p class="rule"><b>맞음</b>은 분류, 긴급도, 담당부서 세 칸이 모두 정답과 같을 때입니다. 한 칸이라도 다르면 틀림입니다. 담당부서가 둘이면 순서와 관계없이 같게 봅니다.</p>
+
+  <div class="pick">
+    <div class="box" id="boxRun">
+      <h2>1. 내 결과 파일</h2>
+      <input type="file" id="fileRun" accept=".csv,.txt">
+      <small id="nameRun">run1.csv처럼 내가 저장한 파일을 고릅니다.</small>
+      <textarea id="txtRun" placeholder="파일 대신 내용을 붙여 넣어도 됩니다" spellcheck="false"></textarea>
+    </div>
+    <div class="box" id="boxAns">
+      <h2>2. 정답 파일</h2>
+      <input type="file" id="fileAns" accept=".csv,.txt">
+      <small id="nameAns">train_answers.csv처럼 메일 묶음에 맞는 정답 파일을 고릅니다.</small>
+      <textarea id="txtAns" placeholder="파일 대신 내용을 붙여 넣어도 됩니다" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <button type="button" id="go">채점하기</button>
+  <p id="msg"></p>
+
+  <div id="sum"><span class="score" id="score"></span><span class="more" id="more"></span></div>
+  <div id="out"></div>
+  <p class="notes" id="notes"></p>
+</main>
+
+<script>
+(function () {
+  var COLS = ["분류", "긴급도", "담당부서"];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function decode(buf) {
+    var bytes = new Uint8Array(buf);
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch (e) { try { return new TextDecoder("euc-kr").decode(bytes); } catch (e2) { return new TextDecoder("utf-8").decode(bytes); } }
+  }
+
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, "");
+    var rows = [], row = [], cell = "", q = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.some(function (x) { return x.trim() !== ""; })) rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    row.push(cell);
+    if (row.some(function (x) { return x.trim() !== ""; })) rows.push(row);
+    return rows;
+  }
+
+  function table(text, label) {
+    var rows = parseCSV(text);
+    if (!rows.length) throw new Error(label + "이 비어 있습니다.");
+    var head = rows[0].map(function (h) { return h.trim(); });
+    var idx = { id: head.indexOf("id") };
+    COLS.forEach(function (k) { idx[k] = head.indexOf(k); });
+    var miss = ["id"].concat(COLS).filter(function (k) { return idx[k] < 0; });
+    if (miss.length) throw new Error(label + "의 첫 줄에서 열 이름을 찾지 못했습니다(" + miss.join(", ") + "). 첫 줄은 id,분류,긴급도,담당부서여야 합니다.");
+    var map = {}, order = [];
+    rows.slice(1).forEach(function (r) {
+      var id = (r[idx.id] || "").trim();
+      if (!id) return;
+      var rec = {};
+      COLS.forEach(function (k) { rec[k] = (r[idx[k]] || "").trim(); });
+      if (!(id in map)) order.push(id);
+      map[id] = rec;
+    });
+    return { map: map, order: order };
+  }
+
+  function norm(k, v) {
+    v = (v || "").normalize("NFC").replace(/\s+/g, "");
+    if (k === "담당부서") v = v.split("+").filter(Boolean).sort().join("+");
+    return v;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); }
+
+  function grade() {
+    $("msg").textContent = ""; $("out").innerHTML = ""; $("notes").textContent = ""; $("sum").style.display = "none";
+    var run, ans;
+    try {
+      if (!$("txtRun").value.trim()) throw new Error("내 결과 파일을 고르거나 내용을 붙여 넣어 주세요.");
+      if (!$("txtAns").value.trim()) throw new Error("정답 파일을 고르거나 내용을 붙여 넣어 주세요.");
+      run = table($("txtRun").value, "내 결과 파일");
+      ans = table($("txtAns").value, "정답 파일");
+    } catch (e) { $("msg").textContent = e.message; return; }
+
+    var right = 0, html = "<table><thead><tr><th>id</th><th>분류</th><th>긴급도</th><th>담당부서</th><th>판정</th></tr></thead><tbody>";
+    ans.order.forEach(function (id) {
+      var a = ans.map[id], r = run.map[id], ok = !!r;
+      var cells = COLS.map(function (k) {
+        var mine = r ? r[k] : "", good = a[k];
+        var same = r && norm(k, mine) === norm(k, good) && norm(k, good) !== "";
+        if (!same) ok = false;
+        if (same) return '<td class="cell">' + esc(mine) + "</td>";
+        return '<td class="cell diff"><span class="mine">' + esc(mine || "(비어 있음)") + '</span><small>정답 <span class="gold">' + esc(good) + "</span></small></td>";
+      }).join("");
+      if (ok) right++;
+      html += '<tr class="' + (ok ? "right" : "wrong") + '"><td class="id">' + esc(id) + "</td>" + cells + '<td class="res">' + (ok ? "맞음" : "틀림") + "</td></tr>";
+    });
+    html += "</tbody></table>";
+    $("out").innerHTML = html;
+    $("score").innerHTML = right + ' <small>/ ' + ans.order.length + "</small>";
+    $("more").textContent = "맞음 " + right + "통, 틀림 " + (ans.order.length - right) + "통";
+    $("sum").style.display = "flex";
+    var notes = [];
+    var absent = ans.order.filter(function (id) { return !(id in run.map); });
+    var extra = run.order.filter(function (id) { return !(id in ans.map); });
+    if (absent.length) notes.push("결과 파일에 없는 메일: " + absent.join(", ") + " (틀림으로 셉니다)");
+    if (extra.length) notes.push("정답 파일에 없는 id: " + extra.join(", ") + " (점수에 넣지 않았습니다. 메일 묶음에 맞는 정답 파일을 골랐는지 확인하세요)");
+    $("notes").textContent = notes.join(" / ");
+  }
+
+  function load(fileEl, txtEl, nameEl) {
+    fileEl.addEventListener("change", function () {
+      var f = fileEl.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        txtEl.value = decode(fr.result);
+        nameEl.innerHTML = '<span class="name">' + esc(f.name) + "</span>을 불러왔습니다.";
+        if ($("txtRun").value.trim() && $("txtAns").value.trim()) grade();
+      };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+  load($("fileRun"), $("txtRun"), $("nameRun"));
+  load($("fileAns"), $("txtAns"), $("nameAns"));
+  $("go").addEventListener("click", grade);
+})();
+</script>
+</body>
+</html>

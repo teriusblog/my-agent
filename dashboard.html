@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아이랑 어디 갈까?</title>
+<style>
+  :root[data-theme="light"] {
+    --bg:#fbf7ef; --card:#fffdf8; --ink:#2b2a26; --muted:#6d665c; --line:#e8dccb;
+    --accent:#b85c38; --accent-soft:#f3e7d8; --soft:#fff8ec; --shadow:0 8px 24px rgba(90,60,40,.08);
+  }
+  :root[data-theme="dark"] {
+    --bg:#1e1b17; --card:#2a241e; --ink:#f5efe4; --muted:#bdb2a4; --line:#443b33;
+    --accent:#e0a074; --accent-soft:#3a2f27; --soft:#332b24; --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  :root[data-theme="auto"] { }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --bg:#1e1b17; --card:#2a241e; --ink:#f5efe4; --muted:#bdb2a4; --line:#443b33;
+      --accent:#e0a074; --accent-soft:#3a2f27; --soft:#332b24; --shadow:0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:var(--bg); color:var(--ink); }
+  button, a { font: inherit; }
+  .topbar {
+    position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; padding: 12px 16px;
+    background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  .topbar h1 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .topbar .meta { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
+  .theme { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+  .summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .stat, .mini-stat, .card, .filter, .tab {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .stat { padding: 14px; }
+  .stat-label, .mini-stat span { color: var(--muted); font-size: .8rem; }
+  .stat-value { font-size: 1.35rem; font-weight: 800; }
+  .progress { grid-column: 1 / -1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .bar { height: 12px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+  .mini-stat { padding: 10px 12px; flex: 1 1 120px; }
+  .tabs, .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .tab, .filter { padding: 9px 13px; cursor: pointer; }
+  .tab[aria-pressed="true"], .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .tag, .badge, .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .76rem; border: 1px solid var(--line); }
+  .tag { background: var(--accent-soft); color: var(--accent); }
+  .badge { background: var(--soft); }
+  .chip { background: var(--soft); color: var(--muted); }
+  .card h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+  .meta, .benefit { margin: 0; color: var(--muted); font-size: .9rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
+  .btn, .apply, .status, .visited {
+    border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+    border-radius: 10px; padding: 8px 11px; cursor: pointer;
+  }
+  .apply.on, .visited.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .status-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 18px; }
+  @media (max-width: 720px) {
+    .summary { grid-template-columns: 1fr 1fr; }
+    .list { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>아이랑 어디 갈까?</h1>
+    <p class="meta">유/무료 체험예약, 선착순 오픈, 신청·당첨 여부 확인 가능한 대시보드</p>
+    <p class="meta">44개월 · 2023년생 · 서울/경기 거주</p>
+    <p class="meta">기준 <span id="today"></span></p>
+  </div>
+  <button id="themeBtn" class="theme" type="button">모드: 자동</button>
+</header>
+
+<main class="wrap">
+  <section class="summary" aria-label="요약">
+    <div class="stat"><div class="stat-label">전체 건수</div><div class="stat-value" id="total">0</div></div>
+    <div class="stat"><div class="stat-label">신청·완료 수</div><div class="stat-value" id="applied">0</div></div>
+    <div class="stat"><div class="stat-label">당첨·다녀옴 수</div><div class="stat-value" id="winners">0</div></div>
+    <div class="stat"><div class="stat-label">진행률</div><div class="stat-value" id="progressText">0%</div></div>
+    <div class="progress"><div class="bar"><div id="progressFill"></div></div></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="탭">
+    <button class="tab" type="button" data-tab="all" aria-pressed="true">전체</button>
+    <button class="tab" type="button" data-tab="reservation" aria-pressed="false">유/무료 체험·예약</button>
+    <button class="tab" type="button" data-tab="ledger" aria-pressed="false">신청·당첨 장부</button>
+  </nav>
+
+  <div class="filters" id="filters" aria-label="조건 필터">
+    <button class="filter" type="button" data-filter="마감 임박" aria-pressed="false">마감 임박</button>
+    <button class="filter" type="button" data-filter="주말 가능" aria-pressed="false">주말 가능</button>
+    <button class="filter" type="button" data-filter="로그인 불필요" aria-pressed="false">로그인 불필요</button>
+    <button class="filter" type="button" data-filter="선착순 오픈" aria-pressed="false">선착순 오픈</button>
+  </div>
+
+  <div id="list" class="list"></div>
+</main>
+
+<footer>데모 데이터 · 새로고침해도 신청/상태/다녀옴이 유지돼요.</footer>
+
+<script>
+const reservations = [
+  { id:'m1', name:'국립중앙박물관 어린이박물관', category:'박물관', district:'용산구', schedule:'주말 10:00~17:00', benefit:'무료 예약, 아이 눈높이 체험 전시', chips:['무료','예약 필요','주말 가능','로그인 불필요','선착순'], badge:'선착순 오픈', announceAt:'2026-12-20', applyBy:'2026-12-25', type:'reservation' },
+  { id:'m2', name:'서울공예박물관 어린이체험', category:'박물관', district:'종로구', schedule:'주말 10:00~17:00', benefit:'무료 예약, 공예 체험 놀이', chips:['무료','예약 필요','주말 가능','로그인 불필요'], badge:'D-2 오픈', announceAt:'2026-12-21', applyBy:'2026-12-24', type:'reservation' },
+  { id:'m3', name:'서울상상나라', category:'체험관', district:'광진구', schedule:'주말 10:00~18:00', benefit:'무료 예약, 아이가 직접 놀는 체험관', chips:['무료','예약 필요','주말 가능','로그인 불필요'], badge:'오늘 마감', announceAt:'2026-12-22', applyBy:'2026-12-22', type:'reservation' },
+  { id:'m4', name:'국립민속박물관 어린이관', category:'박물관', district:'종로구', schedule:'주말 09:00~18:00', benefit:'무료 예약, 전통놀이와 생활사', chips:['무료','예약 필요','주말 가능','로그인 불필요'], badge:'D-5 오픈', announceAt:'2026-12-17', applyBy:'2026-12-30', type:'reservation' },
+  { id:'m5', name:'서울 어린이과학관', category:'과학관', district:'서대문구', schedule:'주말 09:00~18:00', benefit:'무료 예약, 과학 놀이 체험', chips:['무료','예약 필요','주말 가능','로그인 불필요'], badge:'D-4 오픈', announceAt:'2026-12-18', applyBy:'2026-12-26', type:'reservation' },
+  { id:'m6', name:'키즈 상상놀이관', category:'체험관', district:'은평구', schedule:'주말 10:00~18:00', benefit:'무료 예약, 상상놀이 체험', chips:['무료','예약 필요','주말 가능','로그인 불필요'], badge:'D-6 오픈', announceAt:'2026-12-16', applyBy:'2026-12-31', type:'reservation' },
+  { id:'m7', name:'키즈 프리미엄 체험관', category:'체험관', district:'성남시', schedule:'주말 10:00~17:00', benefit:'유료 예약, 실내 체험 놀이', chips:['유료','예약 필요','주말 가능','로그인 불필요'], badge:'D-2 오픈', announceAt:'2026-12-21', applyBy:'2026-12-24', type:'reservation' }
+];
+
+const dining = [
+  { id:'d1', name:'성수 키즈 다이닝', category:'가족 외식', district:'성동구', schedule:'주말 11:00~21:00', benefit:'키즈 의자와 놀이 공간이 있는 패밀리 레스토랑', chips:['주말 가능','예약 가능','아이 동반'], badge:'주말 가능', type:'dining' },
+  { id:'d2', name:'망원 패밀리 스테이크', category:'가족 외식', district:'마포구', schedule:'주말 17:00~22:00', benefit:'패밀리 세트와 아이가 먹기 좋은 메뉴', chips:['주말 가능','예약 필요','아이 동반'], badge:'예약 필요', type:'dining' },
+  { id:'d3', name:'용산 키즈 브런치', category:'가족 외식', district:'용산구', schedule:'주말 09:00~15:00', benefit:'브런치 세트와 넓은 좌석', chips:['주말 가능','아이 동반','대기 있음'], badge:'주말 가능', type:'dining' },
+  { id:'d4', name:'잠실 패밀리 뷔페', category:'가족 외식', district:'송파구', schedule:'주말 11:30~21:30', benefit:'아이 메뉴와 다양한 뷔페', chips:['주말 가능','예약 권장','아이 동반'], badge:'예약 권장', type:'dining' },
+  { id:'d5', name:'강남 키즈 레스토랑', category:'가족 외식', district:'강남구', schedule:'주말 11:00~22:00', benefit:'키즈 메뉴와 편안한 좌석', chips:['주말 가능','예약 필요','아이 동반'], badge:'예약 필요', type:'dining' },
+  { id:'d6', name:'서초 패밀리 파스타', category:'가족 외식', district:'서초구', schedule:'주말 11:00~21:30', benefit:'파스타와 키즈 사이드', chips:['주말 가능','아이 동반','대기 있음'], badge:'주말 가능', type:'dining' },
+  { id:'d7', name:'노원 키즈 치킨', category:'가족 외식', district:'노원구', schedule:'주말 11:00~22:00', benefit:'치킨과 사이드, 키즈 자리', chips:['주말 가능','아이 동반','선착순'], badge:'선착순', type:'dining' },
+  { id:'d8', name:'마포 분식&볶음밥', category:'가족 외식', district:'마포구', schedule:'주말 11:00~21:00', benefit:'아이도 먹는 분식·볶음밥', chips:['주말 가능','아이 동반','현금/카드'], badge:'주말 가능', type:'dining' },
+  { id:'d9', name:'영등포 키즈 덮밥', category:'가족 외식', district:'영등포구', schedule:'주말 11:00~21:00', benefit:'덮밥과 아이 반찬', chips:['주말 가능','아이 동반','대기 있음'], badge:'주말 가능', type:'dining' },
+  { id:'d10', name:'강동 패밀리 돈까스', category:'가족 외식', district:'강동구', schedule:'주말 11:00~21:00', benefit:'돈까스와 키즈 세트', chips:['주말 가능','아이 동반','예약 가능'], badge:'주말 가능', type:'dining' },
+  { id:'d11', name:'송파 키즈 피자', category:'가족 외식', district:'송파구', schedule:'주말 11:00~21:00', benefit:'피자와 키즈 음료', chips:['주말 가능','아이 동반','선착순'], badge:'선착순', type:'dining' },
+  { id:'d12', name:'강북 키즈 한식당', category:'가족 외식', district:'강북구', schedule:'주말 11:00~21:00', benefit:'한식 세트와 아이 반찬', chips:['주말 가능','아이 동반','예약 필요'], badge:'예약 필요', type:'dining' },
+  { id:'d13', name:'도봉 키즈 분식', category:'가족 외식', district:'도봉구', schedule:'주말 11:00~21:00', benefit:'분식과 아이 반찬', chips:['주말 가능','아이 동반','대기 있음'], badge:'주말 가능', type:'dining' },
+  { id:'d14', name:'은평 키즈 카페&레스토랑', category:'가족 외식', district:'은평구', schedule:'주말 10:00~21:00', benefit:'카페와 식사를 함께', chips:['주말 가능','아이 동반','예약 권장'], badge:'주말 가능', type:'dining' },
+  { id:'d15', name:'강서 키즈 패밀리 푸드', category:'가족 외식', district:'강서구', schedule:'주말 11:00~21:00', benefit:'패밀리 푸드와 아이 메뉴', chips:['주말 가능','아이 동반','예약 가능'], badge:'주말 가능', type:'dining' },
+  { id:'d16', name:'종로 키즈 한정식', category:'가족 외식', district:'종로구', schedule:'주말 11:30~21:00', benefit:'한정식과 아이 반찬', chips:['주말 가능','아이 동반','예약 필요'], badge:'예약 필요', type:'dining' },
+  { id:'d17', name:'중구 키즈 스테이크', category:'가족 외식', district:'중구', schedule:'주말 17:00~22:00', benefit:'스테이크와 키즈 세트', chips:['주말 가능','아이 동반','예약 필요'], badge:'예약 필요', type:'dining' },
+  { id:'d18', name:'용산 키즈 브런치 카페', category:'가족 외식', district:'용산구', schedule:'주말 09:00~16:00', benefit:'브런치와 키즈 메뉴', chips:['주말 가능','아이 동반','선착순'], badge:'선착순', type:'dining' },
+  { id:'d19', name:'판교 키즈 다이닝', category:'가족 외식', district:'성남시', schedule:'주말 11:00~21:00', benefit:'키즈 의자와 패밀리 메뉴', chips:['주말 가능','아이 동반','예약 가능'], badge:'주말 가능', type:'dining' }
+];
+
+const all = reservations.concat(dining);
+const $ = (s) => document.querySelector(s);
+const list = $('#list');
+const tabs = $('#tabs');
+const filtersEl = $('#filters');
+let tab = 'all';
+let filters = new Set();
+let applied = load('dash.applied', {});
+let status = load('dash.status', {});
+let visited = load('dash.visited', {});
+
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return 999;
+  const target = new Date(dateStr + 'T00:00:00');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target - today) / 86400000);
+}
+function badgeFor(item) {
+  if (item.type === 'dining') return item.badge || '주말 가능';
+  if (item.badge) return item.badge;
+  if (item.applyBy) return daysUntil(item.applyBy) <= 2 ? daysUntil(item.applyBy) + '일' : '예약';
+  if (item.announceAt) return daysUntil(item.announceAt) <= 2 ? daysUntil(item.announceAt) + '일' : '예약';
+  return '예약';
+}
+function badgeClass(text) {
+  if (text.includes('마감') || text.includes('오픈') || text.includes('선착순')) return 'hot';
+  if (text.includes('주말')) return 'weekend';
+  return '';
+}
+function matches(item) {
+  if (tab === 'reservation' && item.type !== 'reservation') return false;
+  if (tab === 'ledger' && item.type !== 'reservation') return false;
+  const checks = {
+    '마감 임박': (x) => x.type === 'reservation' && (daysUntil(x.applyBy) <= 2 || daysUntil(x.announceAt) <= 2),
+    '주말 가능': (x) => x.chips.includes('주말 가능') || (x.schedule || '').includes('주말'),
+    '로그인 불필요': (x) => x.chips.includes('로그인 불필요'),
+    '선착순 오픈': (x) => x.chips.includes('선착순') || (x.badge || '').includes('선착순')
+  };
+  return [...filters].every((f) => checks[f]?.(item));
+}
+function card(item) {
+  const isRes = item.type === 'reservation';
+  const isApplied = !!applied[item.id];
+  const isVisited = !!visited[item.id];
+  const currentStatus = status[item.id] || '대기';
+  const badge = badgeFor(item);
+  return '<article class="card">' +
+    '<div class="card-top"><span class="tag">' + item.category + '</span><span class="badge ' + badgeClass(badge) + '">' + badge + '</span></div>' +
+    '<h3>' + item.name + '</h3>' +
+    '<p class="meta">' + item.district + ' · ' + item.schedule + '</p>' +
+    '<p class="benefit">' + item.benefit + '</p>' +
+    '<div class="chips">' + item.chips.map((c) => '<span class="chip">' + c + '</span>').join('') + '</div>' +
+    '<div class="actions">' +
+      '<a class="btn" href="#">바로가기</a>' +
+      (isRes
+        ? '<button class="apply ' + (isApplied ? 'on' : '') + '" type="button" data-act="apply" data-id="' + item.id + '">' + (isApplied ? '신청 취소' : '신청 완료') + '</button>' +
+          '<div class="status-row"><span>발표일 ' + (item.announceAt || '-') + '</span><button class="status" type="button" data-act="status" data-id="' + item.id + '">' + currentStatus + '</button></div>' +
+          '<button class="visited ' + (isVisited ? 'on' : '') + '" type="button" data-act="visited" data-id="' + item.id + '">' + (isVisited ? '다녀옴 취소' : '다녀옴') + '</button>'
+        : '') +
+    '</div>' +
+  '</article>';
+}
+function render() {
+  const res = all.filter((x) => x.type === 'reservation');
+  const appliedCount = res.filter((x) => applied[x.id]).length;
+  const winnerCount = res.filter((x) => status[x.id] === '당첨 🎉' || visited[x.id]).length;
+  const progress = res.length ? Math.round((appliedCount / res.length) * 100) : 0;
+  $('#total').textContent = all.length;
+  $('#applied').textContent = appliedCount;
+  $('#winners').textContent = winnerCount;
+  $('#progressText').textContent = progress + '%';
+  $('#progressFill').style.width = progress + '%';
+
+  const counts = {};
+  all.forEach((x) => { counts[x.category] = (counts[x.category] || 0) + 1; });
+  $('#cats').innerHTML = Object.keys(counts).map((k) => '<div class="mini-stat"><span>' + k + '</span><br><strong>' + counts[k] + '건</strong></div>').join('');
+
+  const visible = all.filter(matches);
+  list.innerHTML = visible.length ? visible.map(card).join('') : '<p class="empty">조건에 맞는 항목이 없어요.</p>';
+}
+
+tabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-tab]');
+  if (!btn) return;
+  tab = btn.dataset.tab;
+  [...tabs.querySelectorAll('[data-tab]')].forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  render();
+});
+filtersEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-filter]');
+  if (!btn) return;
+  const f = btn.dataset.filter;
+  if (filters.has(f)) filters.delete(f); else filters.add(f);
+  btn.setAttribute('aria-pressed', String(filters.has(f)));
+  render();
+});
+list.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if (act === 'apply') { applied[id] = !applied[id]; save('dash.applied', applied); render(); }
+  if (act === 'status') {
+    const order = ['대기', '당첨 🎉', '아쉽'];
+    status[id] = order[(order.indexOf(status[id] || '대기') + 1) % order.length];
+    save('dash.status', status);
+    render();
+  }
+  if (act === 'visited') { visited[id] = !visited[id]; save('dash.visited', visited); render(); }
+});
+const themeOrder = ['auto', 'light', 'dark'];
+let theme = localStorage.getItem('dash.theme') || 'auto';
+const themeBtn = $('#themeBtn');
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  themeBtn.textContent = '모드: ' + theme;
+}
+themeBtn.addEventListener('click', () => {
+  theme = themeOrder[(themeOrder.indexOf(theme) + 1) % themeOrder.length];
+  localStorage.setItem('dash.theme', theme);
+  applyTheme();
+});
+applyTheme();
+$('#today').textContent = new Date().toISOString().slice(0, 10);
+render();
+</script>
+</body>
+</html>

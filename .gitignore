@@ -1,0 +1,8 @@
+data/
+db/records.csv
+db/reviews.csv
+github-publish/
+.env
+*.mp4
+*.mov
+.DS_Store

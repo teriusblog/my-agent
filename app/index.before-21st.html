@@ -1,0 +1,2045 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아이랑 어디갈까? 우리집 대시보드</title>
+<style>
+  :root {
+    --bg: #f2f5f9;
+    --card: #ffffff;
+    --ink: #14212d;
+    --muted: #5b6875;
+    --line: #d9e0e8;
+    --accent: #1d4ed8;
+    --accent-soft: #e8efff;
+    --teal: #0f766e;
+    --teal-soft: #e2f3f1;
+    --green: #176b45;
+    --green-soft: #e6f4ec;
+    --amber: #94540a;
+    --amber-soft: #fff2df;
+    --danger: #b42318;
+    --danger-soft: #fdeceb;
+    --neutral-soft: #f1f3f6;
+    --shadow: 0 2px 10px rgba(20, 33, 45, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--accent);
+    border-radius: 18px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    line-height: 1.3;
+  }
+
+  .lead {
+    margin: 8px 0 0;
+    max-width: 90ch;
+    color: var(--muted);
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+  }
+
+  .fresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 13px;
+    background: var(--neutral-soft);
+    font-size: 0.86rem;
+  }
+
+  .fresh .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .fresh.stale { background: var(--amber-soft); border-color: #f0d7b4; }
+  .fresh.stale .dot { background: var(--amber); }
+  .fresh.old { background: var(--danger-soft); border-color: #f3c4c0; }
+  .fresh.old .dot { background: var(--danger); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel.sticky {
+    position: sticky;
+    top: 16px;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1.12rem;
+    line-height: 1.4;
+  }
+
+  h2 small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .field .hint {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  select, input[type="text"], input[type="date"] {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    padding: 10px 11px;
+  }
+
+  select:focus-visible, input:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(29, 78, 216, 0.45);
+    outline-offset: 1px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 16px 0;
+  }
+
+  .mini-title {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn.primary:hover { background: #1a45bd; color: #fff; }
+
+  .btn.ghost {
+    background: var(--neutral-soft);
+    border-color: transparent;
+  }
+
+  .btn.danger {
+    color: var(--danger);
+    border-color: #f0c9c6;
+  }
+
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi .label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .kpi .value {
+    margin: 4px 0 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .kpi .sub {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .kpi.progress .value { font-size: 1.9rem; }
+
+  .progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+
+  .progress-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--teal);
+    transition: width 0.25s ease;
+  }
+
+  .fresh-line {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    background: var(--neutral-soft);
+    color: var(--muted);
+  }
+
+  .badge.green { background: var(--green-soft); border-color: #b9dcc8; color: var(--green); }
+  .badge.amber { background: var(--amber-soft); border-color: #f0d7b4; color: var(--amber); }
+  .badge.red { background: var(--danger-soft); border-color: #f3c4c0; color: var(--danger); }
+  .badge.blue { background: var(--accent-soft); border-color: #c6d7fb; color: var(--accent); }
+  .badge.teal { background: var(--teal-soft); border-color: #b9dcd7; color: var(--teal); }
+
+  .content > section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-head h2 { margin: 0; }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.84rem; }
+  .tiny { font-size: 0.78rem; }
+
+  .filter-line {
+    margin: 0 0 14px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: #173a78;
+    font-size: 0.86rem;
+  }
+
+  .place-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .place {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 17px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .place.top { border-color: #b9cdf4; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.08); }
+
+  #place-list { display: grid; gap: 14px; }
+  .place-photo { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 12px; background: var(--neutral-soft); }
+
+  .place-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .place-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .place-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .reason-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .reason-list li + li { margin-top: 3px; }
+
+  .place-why { margin: 0; font-size: 0.9rem; }
+  .place-facts { margin: 0; font-size: 0.95rem; }
+  .place-facts strong { color: var(--accent); }
+  .place-more summary { cursor: pointer; color: var(--accent); font-size: 0.84rem; font-weight: 700; }
+  .place-more .place-meta { margin-top: 6px; }
+
+  .place-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .btn.active-green {
+    background: var(--green-soft);
+    border-color: #b9dcc8;
+    color: var(--green);
+  }
+
+  .btn.active-amber {
+    background: var(--amber-soft);
+    border-color: #f0d7b4;
+    color: var(--amber);
+  }
+
+  .empty {
+    border: 1px dashed #b9c2cc;
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .empty strong { color: var(--ink); }
+
+  .log-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr) auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+
+  .log-form .field { margin: 0; }
+
+  .log-form input, .log-form select, .log-form .btn { height: 46px; }
+
+  .log-form label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .review { margin-bottom: 10px; }
+  .review-line { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 10px; font-size: 0.88rem; }
+  .review-line > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .review-line input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .star { min-width: 36px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--line); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .star.on { color: #e0a100; }
+  .choice[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .review-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+  .card-review { margin: 0; padding: 8px 11px; border-radius: 10px; background: var(--amber-soft); font-size: 0.84rem; }
+
+  .log-table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  caption {
+    caption-side: top;
+    padding: 0 0 9px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: left;
+  }
+
+  th, td {
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--accent-soft);
+    font-size: 0.8rem;
+  }
+
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  .link {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .link-list {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .link-list li + li { margin-top: 10px; }
+
+  .link-list a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .excluded {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 18px;
+    margin: 0;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  .excluded li + li { margin-top: 4px; }
+
+  details {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: #fbfcfe;
+  }
+
+  details summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  details[open] summary { margin-bottom: 10px; }
+
+  footer {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translate(-50%, 20px);
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 20;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .log-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel.sticky { position: static; }
+    .place-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    .page { padding: 18px 12px 40px; }
+    header, .panel, .content > section { padding: 18px 16px; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .excluded { grid-template-columns: 1fr; }
+    .log-form { grid-template-columns: 1fr; }
+  }
+</style>
+<style id="theme">
+  :root {
+    --bg: #f6f3ec; --card: #ffffff; --ink: #1c2230; --muted: #636978; --line: #ebe6da;
+    --accent: #2563eb; --accent-soft: #e6eeff; --teal: #0b7a5b; --teal-soft: #dcf5ec;
+    --green: #0b7a5b; --green-soft: #dcf5ec; --neutral-soft: #f2eee4;
+    --shadow: 0 6px 22px rgba(64, 52, 24, 0.07);
+  }
+  body {
+    line-height: 1.6; word-break: keep-all;
+    background: radial-gradient(900px 480px at 0 0, #ffe9d2, transparent 70%), radial-gradient(900px 480px at 100% 0, #dde8ff, transparent 70%), var(--bg);
+    background-repeat: no-repeat;
+  }
+  .page { max-width: 1160px; padding-top: 36px; }
+  header { background: none; border: 0; box-shadow: none; padding: 0 4px; margin-bottom: 22px; }
+  .eyebrow { color: var(--accent); letter-spacing: 0; font-size: 0.9rem; }
+  h1 { font-size: clamp(1.65rem, 3.6vw, 2.4rem); letter-spacing: -0.04em; line-height: 1.25; }
+  .lead { margin-top: 6px; }
+  .fresh { background: var(--card); border: 0; box-shadow: var(--shadow); font-weight: 700; }
+  h2 { font-size: 1.2rem; letter-spacing: -0.025em; }
+  h2 small { letter-spacing: 0; }
+  .layout { grid-template-columns: 290px minmax(0, 1fr); gap: 20px; }
+  .content { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .panel, .content > section { margin: 0; padding: 24px; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+  .content > section:nth-of-type(1) { padding: 0; border: 0; background: none; box-shadow: none; }
+  .content > section:nth-of-type(2) { order: -1; }
+  #kpi-sub { padding: 5px 13px; border-radius: 999px; background: var(--neutral-soft); font-weight: 700; }
+  .summary-grid { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding-bottom: 30px; }
+  .kpi { padding: 0; border: 0; background: none; box-shadow: none; text-align: center; }
+  .kpi { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .kpi:last-child, .kpi .sub { display: none; }
+  .kpi .label { font-size: 0.88rem; font-weight: 700; }
+  .kpi .value, .kpi.progress .value { margin: 0; font-size: clamp(1.9rem, 5vw, 2.7rem); letter-spacing: -0.05em; line-height: 1.25; }
+  #kpi-reserved { color: var(--accent); }
+  #kpi-visited { color: var(--teal); }
+  .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; margin: 0; }
+  .progress-fill { background: linear-gradient(90deg, #4f8ff7, #2fc3a4); }
+  .filter-line { margin: 0 0 14px; padding: 0; background: none; color: var(--muted); }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .quick[hidden] { display: none; }
+  .quick button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 0.92rem; }
+  .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+  .quick-empty { margin: 0; padding: 26px; border-radius: 26px; background: var(--card); text-align: center; color: var(--muted); }
+  #place-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  #place-list > :only-child { grid-column: 1 / -1; }
+  .place, .place.top { padding: 14px 20px 20px; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); }
+  .place[hidden] { display: none; }
+  .place-photo { width: calc(100% + 12px); max-width: none; height: 200px; margin: 0 -6px 4px; border-radius: 18px; }
+  .place-head h3 { font-size: 1.2rem; letter-spacing: -0.03em; }
+  .place-facts strong { font-size: 1.1rem; }
+  .badge { padding: 4px 11px; border: 0; font-size: 0.78rem; }
+  .place-more { padding: 10px 14px; border: 0; border-radius: 14px; background: #faf8f2; }
+  .place-actions .btn { flex: 1; min-height: 44px; }
+  .btn, .btn.small, .choice { border-radius: 14px; }
+  .btn.primary:hover { background: #1d4fc4; }
+  select, input[type="text"], input[type="date"], .review-line input { border-radius: 14px; }
+  .panel .inline-actions .btn { flex: 1 1 100%; }
+  .content > section > details { padding: 0; border: 0; background: none; }
+  .review { border-radius: 18px; }
+  .log-table-wrap { position: relative; }
+  th, td { border: 0; border-bottom: 1px solid var(--line); padding: 13px 12px; }
+  thead th { background: none; color: var(--muted); }
+  tbody tr:nth-child(even) { background: none; }
+  select:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.5); outline-offset: 2px; }
+  @media (max-width: 1000px) { #place-list { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .layout { display: flex; flex-direction: column; align-items: stretch; }
+    .content { display: contents; }
+    .content > section { order: 2; }
+    .panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .panel > * { margin: 0 !important; }
+    .panel > :not(.field) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 620px) {
+    .page { padding: 24px 14px 40px; }
+    .panel, .content > section { padding: 20px 18px; border-radius: 24px; }
+    .kpi .label { font-size: 0.78rem; }
+    .panel select { padding: 10px 6px; font-size: 0.82rem; }
+    .quick button { padding: 0 14px; font-size: 0.86rem; }
+  }
+</style>
+<style>
+  .map-wrap { height: 420px; border-radius: 18px; overflow: hidden; }
+  @media (max-width: 620px) {
+    .map-wrap { height: 340px; }
+  }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="eyebrow">우리 가족 나들이 노트</p>
+    <h1>이번 주말, 아이랑 어디갈까?</h1>
+    <p class="lead">고르는 시간은 짧게, 함께 노는 시간은 길게</p>
+    <div class="header-row">
+      <span class="fresh" id="freshness-chip"><span class="dot"></span><span id="freshness-text">정보 최신성 확인 중</span></span>
+      <span class="small muted" id="today-text"></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="panel sticky" aria-labelledby="input-title">
+      <h2 id="input-title">지금 조건 <small>고르면 추천이 바로 바뀌어요</small></h2>
+
+      <div class="field">
+        <label for="in-age">아이 나이</label>
+        <select id="in-age"></select>
+      </div>
+
+      <div class="field">
+        <label for="in-play">선호 놀이 유형</label>
+        <select id="in-play"></select>
+      </div>
+
+      <div class="field">
+        <label for="in-time">방문 희망 시기</label>
+        <select id="in-time"></select>
+      </div>
+
+      <div class="field">
+        <label for="in-origin">출발지</label>
+        <select id="in-origin"></select>
+        <p class="hint">이동 가능 시간은 출발지 기준으로 대략 계산해요.</p>
+      </div>
+
+      <div class="field">
+        <label for="in-travel">최대 이동 시간</label>
+        <select id="in-travel"></select>
+      </div>
+
+      <div class="field">
+        <label for="in-party">동반자 인원</label>
+        <select id="in-party"></select>
+        <p class="hint">예상 요금은 성인·아이 수에 맞춰 계산해요.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="inline-actions">
+        <button type="button" class="btn" id="reset-btn">조건 초기화</button>
+        <button type="button" class="btn ghost" id="check-btn">확인 완료로 갱신</button>
+      </div>
+
+      <p class="tiny muted" style="margin: 12px 0 0;">
+        조건은 이 브라우저에, 기록은 내 컴퓨터에 저장돼요. 아동·가족 개인정보와 결제 정보는 입력받지 않아요.
+      </p>
+    </aside>
+
+    <div class="content">
+      <section>
+        <div class="section-head">
+          <h2>추천 장소 <small>지금 조건에 맞는 순서예요</small></h2>
+          <span class="small muted" id="result-count"></span>
+        </div>
+        <p class="filter-line" id="filter-line"></p>
+        <div id="place-list"></div>
+      </section>
+
+      <section aria-labelledby="kpi-title">
+        <div class="section-head">
+          <h2 id="kpi-title">우리집 참여 현황</h2>
+          <span class="small muted" id="kpi-sub">기록이 쌓이면 여기 숫자가 바뀌어요</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="kpi">
+            <p class="label">전체 참여건수</p>
+            <p class="value" id="kpi-total">0</p>
+            <p class="sub">신청완료 + 다녀옴</p>
+          </div>
+          <div class="kpi">
+            <p class="label">신청완료수</p>
+            <p class="value" id="kpi-reserved">0</p>
+            <p class="sub">예약이 확정된 기록</p>
+          </div>
+          <div class="kpi">
+            <p class="label">다녀옴수</p>
+            <p class="value" id="kpi-visited">0</p>
+            <p class="sub">실제로 다녀온 기록</p>
+          </div>
+          <div class="kpi progress">
+            <p class="label">진행률</p>
+            <p class="value" id="kpi-progress">0%</p>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" id="progress-fill"></span></div>
+            <p class="sub" id="kpi-progress-sub">다녀옴 0 / 전체 0</p>
+          </div>
+          <div class="kpi">
+            <p class="label">정보 최신성</p>
+            <p class="value" id="kpi-fresh">-</p>
+            <p class="sub" id="kpi-fresh-sub">확인일을 확인해 주세요</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>내 주변 지도 <small>가까운 곳을 지도로 봐요</small></h2>
+        </div>
+        <div class="map-controls" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0;">
+          <button id="locate-btn" class="btn small">내 위치로 보기</button>
+          <span class="muted small" style="margin: 0 4px;">|</span>
+          <button class="region-btn btn small" data-lat="37.5666" data-lng="126.9784">서울 시청</button>
+          <button class="region-btn btn small" data-lat="37.5133" data-lng="127.1001">잠실</button>
+          <button class="region-btn btn small" data-lat="37.6584" data-lng="126.7700">일산</button>
+          <button class="region-btn btn small" data-lat="37.3850" data-lng="127.1230">분당</button>
+          <button class="region-btn btn small" data-lat="37.2636" data-lng="127.0286">수원</button>
+        </div>
+        <div id="map-message" class="tiny muted" style="margin: 8px 0;"></div>
+        <div class="map-wrap" id="map"></div>
+        <div id="nearby-list" style="margin-top: 12px;"></div>
+      </section>
+
+<script>
+  var places = [
+    { name: '서울상상나라', lat: 37.55066, lng: 127.07752, category: '추천 장소', recommended: true },
+    { name: '내친구서울관 \'서울탐험대\'', lat: 37.56669, lng: 126.97842, category: '추천 장소', recommended: true },
+    { name: '서울공예박물관 어린이박물관', lat: 37.57660, lng: 126.98337, category: '추천 장소', recommended: true },
+    { name: '현대 모터스튜디오 서울', lat: 37.52127, lng: 127.03430, category: '추천 장소', recommended: true },
+    { name: '코엑스 아쿠아리움', lat: 37.51318, lng: 127.05861, category: '동물·놀이', recommended: false },
+    { name: '서울동물원', lat: 37.42291, lng: 127.02100, category: '동물·놀이', recommended: false },
+    { name: '롯데월드 어드벤처', lat: 37.51108, lng: 127.09819, category: '동물·놀이', recommended: false },
+    { name: '에버랜드', lat: 37.29201, lng: 127.20354, category: '동물·놀이', recommended: false },
+    { name: '국립중앙박물관 어린이박물관', lat: 37.52383, lng: 126.97834, category: '박물관', recommended: false },
+    { name: '고양어린이박물관', lat: 37.62945, lng: 126.83107, category: '박물관', recommended: false },
+    { name: '국립과천과학관', lat: 37.43853, lng: 127.00554, category: '박물관', recommended: false },
+    { name: '서울시립과학관', lat: 37.64205, lng: 127.07733, category: '박물관', recommended: false },
+    { name: '서울어린이대공원', lat: 37.54894, lng: 127.08202, category: '공원', recommended: false },
+    { name: '일산호수공원', lat: 37.65738, lng: 126.76432, category: '공원', recommended: false },
+    { name: '국립수목원', lat: 37.75410, lng: 127.16567, category: '공원', recommended: false },
+    { name: '일월수목원', lat: 37.28850, lng: 126.97586, category: '공원', recommended: false }
+  ];
+
+  var categories = ['전체', '추천 장소', '동물·놀이', '박물관', '공원'];
+  var currentCategory = '전체';
+  var mapCenterLat = 37.5666;
+  var mapCenterLng = 126.9784;
+  var tilesLoaded = false;
+
+  var map = L.map('map').setView([mapCenterLat, mapCenterLng], 12);
+
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
+    }).addTo(map);
+    tilesLoaded = true;
+  } else {
+    document.getElementById('map-message').textContent = '지도 그림은 start.bat으로 열면 볼 수 있어요. 아래 목록은 지금도 볼 수 있어요.';
+  }
+
+  var markers = [];
+  var markerLayer = L.layerGroup().addTo(map);
+
+  function getDistance(lat1, lng1, lat2, lng2) {
+    var R = 6371;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function createMarker(place) {
+    var color = place.recommended ? '#e67e22' : '#3498db';
+    var radius = place.recommended ? 12 : 7;
+    var marker = L.circleMarker([place.lat, place.lng], {
+      color: color,
+      fillColor: color,
+      fillOpacity: 0.7,
+      radius: radius,
+      weight: 2
+    });
+
+    var popupContent = '<strong>' + place.name + '</strong><br>' + place.category;
+    if (!place.recommended) {
+      popupContent += '<br><small>위치만 확인한 곳이에요. 나이, 요금, 쉬는 날은 가기 전에 확인해 주세요.</small>';
+    }
+    popupContent += '<br>' +
+      '<button class="popup-btn" data-action="directions" data-name="' + place.name.replace(/"/g, '&quot;') + '" data-lat="' + place.lat + '" data-lng="' + place.lng + '">길찾기</button>' +
+      '<button class="popup-btn" data-action="log" data-name="' + place.name.replace(/"/g, '&quot;') + '">기록에 적기</button>';
+
+    marker.bindPopup(popupContent);
+    marker.placeData = place;
+    marker.on('popupopen', function () {
+      var popup = this.getPopup();
+      var container = popup.getElement();
+      if (container) {
+        container.querySelectorAll('.popup-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (btn.dataset.action === 'directions') {
+              window.open('https://map.kakao.com/link/to/' + encodeURIComponent(btn.dataset.name) + ',' + btn.dataset.lat + ',' + btn.dataset.lng, '_blank');
+            } else if (btn.dataset.action === 'log') {
+              var logPlace = document.getElementById('log-place');
+              if (logPlace) logPlace.value = btn.dataset.name;
+              if (container) container.innerHTML = '<strong>' + place.name + '</strong><br>기록 입력칸에 장소 이름을 채웠어요.';
+            }
+          });
+        });
+      }
+    });
+    return marker;
+  }
+
+  function addMarkers(categoryFilter) {
+    currentCategory = categoryFilter;
+    markerLayer.clearLayers();
+    markers = [];
+    places.forEach(function (place) {
+      if (categoryFilter === '전체' || categoryFilter === place.category) {
+        var marker = createMarker(place);
+        marker.addTo(markerLayer);
+        markers.push(marker);
+      }
+    });
+  }
+
+  function updateNearbyList() {
+    var container = document.getElementById('nearby-list');
+    if (!container) return;
+    var center = map.getCenter();
+    var distances = [];
+    places.forEach(function (place) {
+      if (currentCategory === '전체' || currentCategory === place.category) {
+        var dist = getDistance(center.lat, center.lng, place.lat, place.lng);
+        distances.push({ place: place, distance: dist });
+      }
+    });
+    distances.sort(function (a, b) { return a.distance - b.distance; });
+    var top6 = distances.slice(0, 6);
+    if (top6.length === 0) {
+      container.innerHTML = '<p class="tiny muted">해당 지역·장소가 없어요.</p>';
+      return;
+    }
+    var html = '<div class="nearby-title" style="font-size: 0.95rem; font-weight: 700; margin-bottom: 6px;">가까운 곳 ' + top6.length + '곳</div>';
+    html += '<ul class="nearby-items" style="list-style: none; padding: 0; margin: 0;">';
+    top6.forEach(function (item) {
+      var dist = item.distance;
+      var distText = dist < 1 ? (dist * 1000).toFixed(0) + 'm' : dist.toFixed(1) + 'km';
+      html += '<li style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #d8dfda; font-size: 0.9rem;">' +
+        '<span><strong style="color: ' + (item.place.recommended ? '#e67e22' : '#3498db') + ';">●</strong> ' + item.place.name + '</span>' +
+        '<span class="muted">직선 ' + distText + '</span>' +
+        '</li>';
+    });
+    html += '</ul>';
+    container.innerHTML = html;
+  }
+
+  var sectionHead = document.querySelector('#map').closest('section').querySelector('.section-head');
+  var filterBar = document.createElement('div');
+  filterBar.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0;';
+  categories.forEach(function (cat) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = cat;
+    btn.style.cssText = 'padding: 8px 16px; border: 1px solid #d8dfda; border-radius: 999px; background: #fff; font-size: 0.9rem; cursor: pointer;';
+    btn.addEventListener('click', function () {
+      categories.forEach(function (c) {
+        var buttons = filterBar.querySelectorAll('button');
+        buttons.forEach(function (b) {
+          if (c === cat) {
+            b.style.background = '#1f5a45';
+            b.style.color = '#fff';
+            b.style.borderColor = '#1f5a45';
+          } else {
+            b.style.background = '#fff';
+            b.style.color = '#17211d';
+            b.style.borderColor = '#d8dfda';
+          }
+        });
+      });
+      addMarkers(cat);
+      updateNearbyList();
+    });
+    filterBar.appendChild(btn);
+  });
+  sectionHead.appendChild(filterBar);
+
+  document.getElementById('locate-btn').addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      alert('위치를 찾지 못했어요. 지역을 골라 주세요.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      map.setView([lat, lng], 13);
+      mapCenterLat = lat;
+      mapCenterLng = lng;
+      updateNearbyList();
+    }, function () {
+      alert('위치를 찾지 못했어요. 지역을 골라 주세요.');
+    });
+  });
+
+  document.querySelectorAll('.region-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var lat = parseFloat(this.dataset.lat);
+      var lng = parseFloat(this.dataset.lng);
+      map.setView([lat, lng], 12, { animate: false });
+      mapCenterLat = lat;
+      mapCenterLng = lng;
+      updateNearbyList();
+    });
+  });
+
+  map.on('moveend', function () {
+    updateNearbyList();
+  });
+
+  addMarkers('전체');
+  updateNearbyList();
+
+  var totalBtn = filterBar.querySelector('button:first-child');
+  if (totalBtn) {
+    totalBtn.style.background = '#1f5a45';
+    totalBtn.style.color = '#fff';
+    totalBtn.style.borderColor = '#1f5a45';
+  }
+</script>
+
+      <section>
+        <div class="section-head">
+          <h2>방문·예약 기록 <small>신청한 곳과 다녀온 곳을 남겨요</small></h2>
+          <span class="small muted" id="log-count"></span>
+        </div>
+
+        <form class="log-form" id="log-form" novalidate>
+          <div class="field">
+            <label for="log-place">장소</label>
+            <input type="text" id="log-place" list="place-options" placeholder="장소 이름" autocomplete="off">
+            <datalist id="place-options"></datalist>
+          </div>
+          <div class="field">
+            <label for="log-kind">상태</label>
+            <select id="log-kind">
+              <option value="reservation">신청완료</option>
+              <option value="visit">다녀옴</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="log-date">날짜</label>
+            <input type="date" id="log-date">
+          </div>
+          <div class="field">
+            <label for="log-memo">메모</label>
+            <input type="text" id="log-memo" placeholder="선택 사항" autocomplete="off">
+          </div>
+          <button type="submit" class="btn primary">기록 추가</button>
+        </form>
+        <p class="tiny" id="log-error" role="alert" style="color: var(--danger); margin: 0 0 10px;"></p>
+
+        <div id="review-box" hidden></div>
+        <div class="log-table-wrap" id="log-table-wrap">
+          <table>
+            <caption class="sr-only">방문·예약 기록 목록</caption>
+            <thead>
+              <tr>
+                <th scope="col">상태</th>
+                <th scope="col">장소</th>
+                <th scope="col">날짜</th>
+                <th scope="col">메모</th>
+                <th scope="col"><span class="sr-only">삭제</span></th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+        <p class="tiny muted" id="log-empty" style="margin: 10px 0 0;"></p>
+        <p class="tiny muted" id="save-status" style="margin: 10px 0 0;"></p>
+      </section>
+
+      <section>
+        <details>
+          <summary>제외한 후보와 이유</summary>
+          <ul class="excluded">
+            <li>서울기록원 겨울맞이 주말체험: 행사 종료</li>
+            <li>경기도자비엔날레 키즈 비엔날레: 행사 종료</li>
+            <li>화성시 어린이 문화센터: 키즈체험관은 48개월부터</li>
+            <li>경기도 어린이 말 체험: 만 5세부터, 기관만 신청 가능</li>
+            <li>여기저기 서울형 키즈카페: 올해 운영 종료(4~6월, 9~11월 주말 운영), 연 나이 4~9세</li>
+          </ul>
+        </details>
+      </section>
+
+      <section>
+        <details>
+          <summary>추천 기준과 계산 방식</summary>
+          <ul class="excluded">
+            <li>나이·놀이 유형: 고른 조건에 맞는 곳만 보여줘요.</li>
+            <li>방문 시기: 일요일을 고르면 일요일에 쉬는 곳을 빼요.</li>
+            <li>이동 시간: 실제 길찾기가 아닌 대략적인 시간이에요. 출발 전에 지도 앱에서 확인하세요.</li>
+            <li>예상 요금: 성인과 아이 요금을 더해요. 할인은 넣지 않았어요.</li>
+            <li>추천 순서: 나이가 잘 맞고 요금이 낮을수록 위에 보여줘요.</li>
+          </ul>
+        </details>
+      </section>
+
+    </div>
+  </div>
+
+  <footer>
+    공개 페이지 확인 기준 2026-12-23 · 지도는 Leaflet과 OpenStreetMap을 사용해요.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PLACES = [
+    {
+      id: 'sundai',
+      name: '서울상상나라',
+      type: '예약',
+      region: '서울',
+      district: '광진구',
+      ageMin: 12,
+      ageMax: null,
+      ageText: '전 연령(36개월 미만 무료)',
+      ageCaution: '',
+      tags: ['실내 체험', '활동 많은 곳'],
+      childFee: 4000,
+      adultFee: 4000,
+      costText: '36개월 이상 어린이·성인 4,000원, 36개월 미만 무료(증빙 필요)',
+      schedule: '온라인 사전 예약, 월요일 휴관',
+      closedSunday: false,
+      travelExtra: 0,
+      sourceName: '서울상상나라 공식',
+      sourceUrl: 'https://www.seoulchildrensmuseum.org/reservation/viewAdmission.do',
+      freeUnder: 36,
+      sourceGrade: '공식',
+      image: 'images/sundai.jpg',
+      imageCredit: 'KSH1015',
+      imageLicense: 'CC0',
+      imageSource: 'https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9A%B8%EC%83%81%EC%83%81%EB%82%98%EB%9D%BC.jpg',
+      checked: '2026-12-24'
+    },
+    {
+      id: 'seoulmuseum',
+      name: "내친구서울관 '서울탐험대'",
+      type: '무료 체험',
+      region: '서울',
+      district: '중구 시청',
+      ageMin: 0,
+      ageMax: null,
+      ageText: '전시 관람(연령 표기 확인 필요)',
+      ageCaution: '전시 관람이라 연령 표기가 확인되지 않았어요. 방문 전에 확인해 주세요.',
+      tags: ['실내 체험'],
+      childFee: 0,
+      adultFee: 0,
+      costText: '무료',
+      schedule: '일요일 휴관, 전시 종료일은 방문 전 확인',
+      closedSunday: true,
+      travelExtra: 10,
+      sourceName: '서울시 내 손안에 서울',
+      sourceUrl: 'https://mediahub.seoul.go.kr/archives/2017057',
+      sourceGrade: '일부 확인',
+      image: 'images/seoulmuseum.jpg',
+      imageCredit: 'Tristan Surtel',
+      imageLicense: 'CC BY-SA 4.0',
+      imageSource: 'https://commons.wikimedia.org/wiki/File:Seoul_City_Hall_from_Plaza.jpg',
+      checked: '2026-12-24'
+    },
+    {
+      id: 'craftmuseum',
+      name: '서울공예박물관 어린이박물관',
+      type: '무료 체험',
+      region: '서울',
+      district: '서울',
+      ageMin: 0,
+      ageMax: null,
+      ageText: '연 나이 9세 이하, 성인 보호자 동반',
+      ageCaution: '전시 난이도는 5~9세에 맞춰져 있어요. 더 어린 아이는 방문 전에 확인해 주세요.',
+      tags: ['실내 체험', '실내 놀이'],
+      childFee: 0,
+      adultFee: 0,
+      costText: '무료',
+      schedule: '온라인 사전 예약, 화~일 10:00~17:50, 월요일 휴관',
+      closedSunday: false,
+      travelExtra: 10,
+      sourceName: '서울공예박물관 공식',
+      sourceUrl: 'https://craftmuseum.seoul.go.kr/chimsm/introduce',
+      sourceGrade: '공식',
+      image: 'images/craftmuseum.jpg',
+      imageCredit: '*Youngjin',
+      imageLicense: 'CC BY-SA 4.0',
+      imageSource: 'https://commons.wikimedia.org/wiki/File:Seoul_Museum_of_Craft_Art.jpg',
+      checked: '2026-12-24'
+    },
+    {
+      id: 'hyundai',
+      name: '현대 모터스튜디오 서울',
+      type: '무료 체험',
+      region: '서울',
+      district: '강남',
+      ageMin: 0,
+      ageMax: null,
+      ageText: '공식 페이지에 나이 제한 안내 없음',
+      ageCaution: '나이 제한 안내가 없어요. 방문 전에 확인해 주세요.',
+      tags: ['실내 체험', '실내 놀이'],
+      childFee: 0,
+      adultFee: 0,
+      costText: '무료',
+      schedule: '09:00~21:00, 매월 첫째 주 월요일 휴관',
+      closedSunday: false,
+      travelExtra: 10,
+      sourceName: '현대 모터스튜디오 서울 공식',
+      sourceUrl: 'https://motorstudio.hyundai.com/seoul/cotn/at/utzInfo.do?strgCd=02',
+      sourceGrade: '공식',
+      image: 'images/hyundai.jpg',
+      imageCredit: 'Damian B Oh',
+      imageLicense: 'CC BY-SA 4.0',
+      imageSource: 'https://commons.wikimedia.org/wiki/File:Hyundai_RN24_Concept_(76).jpg',
+      checked: '2026-12-24'
+    }
+  ];
+
+  var AGE_OPTIONS = [
+    { value: '1-2', label: '1-2세 (12-35개월)', min: 12, max: 35 },
+    { value: '3-4', label: '3-4세 (36-59개월)', min: 36, max: 59 },
+    { value: '5-6', label: '5-6세 (60-83개월)', min: 60, max: 83 },
+    { value: '7-8', label: '7-8세 (84-111개월)', min: 84, max: 111 }
+  ];
+
+  var PLAY_OPTIONS = [
+    { value: 'all', label: '전체' },
+    { value: '실내 체험', label: '실내 체험' },
+    { value: '실내 놀이', label: '실내 놀이' },
+    { value: '활동 많은 곳', label: '활동 많은 곳' },
+    { value: '실외 활동', label: '실외 활동' }
+  ];
+
+  var TIME_OPTIONS = [
+    { value: 'all', label: '전체' },
+    { value: 'weekday', label: '평일' },
+    { value: 'weekend', label: '주말' },
+    { value: 'sunday', label: '일요일' }
+  ];
+
+  var ORIGIN_OPTIONS = [
+    { value: 'all', label: '전체' },
+    { value: '서울', label: '서울' },
+    { value: '경기', label: '경기' }
+  ];
+
+  var TRAVEL_OPTIONS = [
+    { value: 'none', label: '제한 없음' },
+    { value: '60', label: '1시간 이내' },
+    { value: '120', label: '2시간 이내' },
+    { value: '180', label: '3시간 이내' }
+  ];
+
+  var PARTY_OPTIONS = [
+    { value: '1-1', label: '성인 1 · 아이 1' },
+    { value: '2-1', label: '성인 2 · 아이 1' },
+    { value: '2-2', label: '성인 2 · 아이 2' },
+    { value: '1-2', label: '성인 1 · 아이 2' },
+    { value: '3-1', label: '성인 3 · 아이 1' }
+  ];
+
+  var STORAGE_KEY = 'kid-place-dashboard-v1';
+  var DEFAULT_LAST_CHECKED = '2026-12-23';
+
+  var els = {
+    age: document.getElementById('in-age'),
+    play: document.getElementById('in-play'),
+    time: document.getElementById('in-time'),
+    origin: document.getElementById('in-origin'),
+    travel: document.getElementById('in-travel'),
+    party: document.getElementById('in-party'),
+    placeList: document.getElementById('place-list'),
+    resultCount: document.getElementById('result-count'),
+    filterLine: document.getElementById('filter-line'),
+    logBody: document.getElementById('log-body'),
+    logEmpty: document.getElementById('log-empty'),
+    logCount: document.getElementById('log-count'),
+    logForm: document.getElementById('log-form'),
+    logPlace: document.getElementById('log-place'),
+    logKind: document.getElementById('log-kind'),
+    logDate: document.getElementById('log-date'),
+    logMemo: document.getElementById('log-memo'),
+    logError: document.getElementById('log-error'),
+    placeOptions: document.getElementById('place-options'),
+    kpiTotal: document.getElementById('kpi-total'),
+    kpiReserved: document.getElementById('kpi-reserved'),
+    kpiVisited: document.getElementById('kpi-visited'),
+    kpiProgress: document.getElementById('kpi-progress'),
+    kpiProgressSub: document.getElementById('kpi-progress-sub'),
+    progressFill: document.getElementById('progress-fill'),
+    kpiFresh: document.getElementById('kpi-fresh'),
+    kpiFreshSub: document.getElementById('kpi-fresh-sub'),
+    freshnessChip: document.getElementById('freshness-chip'),
+    freshnessText: document.getElementById('freshness-text'),
+    kpiSub: document.getElementById('kpi-sub'),
+    toast: document.getElementById('toast'),
+    resetBtn: document.getElementById('reset-btn'),
+    checkBtn: document.getElementById('check-btn'),
+    todayText: document.getElementById('today-text')
+  };
+
+  var state = loadState();
+
+  function loadState() {
+    var fallback = {
+      inputs: { age: '3-4', play: 'all', time: 'all', origin: 'all', travel: 'none', party: '2-1' },
+      entries: [],
+      lastChecked: DEFAULT_LAST_CHECKED
+    };
+
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+
+      var inputs = Object.assign({}, fallback.inputs, parsed.inputs || {});
+      if (inputs.age === '3' || inputs.age === '4') inputs.age = '3-4';
+      var entries = Array.isArray(parsed.entries) ? parsed.entries.filter(function (entry) {
+        return entry && typeof entry.placeName === 'string' &&
+          (entry.kind === 'reservation' || entry.kind === 'visit') &&
+          typeof entry.date === 'string';
+      }) : [];
+
+      return {
+        inputs: inputs,
+        entries: entries,
+        lastChecked: typeof parsed.lastChecked === 'string' ? parsed.lastChecked : DEFAULT_LAST_CHECKED
+      };
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      showToast('이 브라우저에 저장하지 못했어요. 시크릿 모드일 수 있어요.');
+    }
+    saveToComputer();
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function toISO(date) {
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
+  function todayISO() {
+    return toISO(new Date());
+  }
+
+  function parseISO(value) {
+    var parts = String(value).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function daysBetween(fromISO, toISOValue) {
+    var from = parseISO(fromISO);
+    var to = parseISO(toISOValue);
+    if (!from || !to) return null;
+    return Math.round((to - from) / 86400000);
+  }
+
+  function formatDate(value) {
+    var date = parseISO(value);
+    if (!date) return value || '-';
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function ageRange(value) {
+    for (var i = 0; i < AGE_OPTIONS.length; i += 1) {
+      if (AGE_OPTIONS[i].value === value) return AGE_OPTIONS[i];
+    }
+    return AGE_OPTIONS[1];
+  }
+
+  function partyNumbers(value) {
+    var parts = String(value).split('-');
+    return { adults: Number(parts[0]) || 0, children: Number(parts[1]) || 0 };
+  }
+
+  function partyLabel(value) {
+    for (var i = 0; i < PARTY_OPTIONS.length; i += 1) {
+      if (PARTY_OPTIONS[i].value === value) return PARTY_OPTIONS[i].label;
+    }
+    return value;
+  }
+
+  function travelBase(origin) {
+    if (origin === '서울') return 40;
+    if (origin === '경기') return 70;
+    return 50;
+  }
+
+  function travelMinutes(place, origin) {
+    return travelBase(origin) + (place.travelExtra || 0);
+  }
+
+  function feeFor(place, partyValue) {
+    var party = partyNumbers(partyValue);
+    var childFee = place.freeUnder && ageRange(state.inputs.age).max < place.freeUnder ? 0 : place.childFee;
+    return childFee * party.children + place.adultFee * party.adults;
+  }
+
+  function formatWon(value) {
+    if (value === 0) return '무료';
+    return value.toLocaleString('ko-KR') + '원';
+  }
+
+  function statusFor(placeId) {
+    var entries = state.entries.filter(function (entry) { return entry.placeId === placeId; });
+    if (entries.some(function (entry) { return entry.kind === 'visit'; })) return 'visited';
+    if (entries.some(function (entry) { return entry.kind === 'reservation'; })) return 'reserved';
+    return 'none';
+  }
+
+  function placeById(id) {
+    for (var i = 0; i < PLACES.length; i += 1) {
+      if (PLACES[i].id === id) return PLACES[i];
+    }
+    return null;
+  }
+
+  function fillSelect(select, options, selected) {
+    select.innerHTML = '';
+    options.forEach(function (option) {
+      var node = document.createElement('option');
+      node.value = option.value;
+      node.textContent = option.label;
+      select.appendChild(node);
+    });
+    select.value = selected;
+  }
+
+  function initControls() {
+    fillSelect(els.age, AGE_OPTIONS, state.inputs.age);
+    fillSelect(els.play, PLAY_OPTIONS, state.inputs.play);
+    fillSelect(els.time, TIME_OPTIONS, state.inputs.time);
+    fillSelect(els.origin, ORIGIN_OPTIONS, state.inputs.origin);
+    fillSelect(els.travel, TRAVEL_OPTIONS, state.inputs.travel);
+    fillSelect(els.party, PARTY_OPTIONS, state.inputs.party);
+
+    els.placeOptions.innerHTML = PLACES.map(function (place) {
+      return '<option value="' + escapeHtml(place.name) + '"></option>';
+    }).join('');
+
+    els.logDate.value = todayISO();
+
+    els.age.addEventListener('change', function () { state.inputs.age = els.age.value; onInputChange(); });
+    els.play.addEventListener('change', function () { state.inputs.play = els.play.value; onInputChange(); });
+    els.time.addEventListener('change', function () { state.inputs.time = els.time.value; onInputChange(); });
+    els.origin.addEventListener('change', function () { state.inputs.origin = els.origin.value; onInputChange(); });
+    els.travel.addEventListener('change', function () { state.inputs.travel = els.travel.value; onInputChange(); });
+    els.party.addEventListener('change', function () { state.inputs.party = els.party.value; onInputChange(); });
+
+    els.resetBtn.addEventListener('click', function () {
+      state.inputs = { age: '3-4', play: 'all', time: 'all', origin: 'all', travel: 'none', party: '2-1' };
+      syncControls();
+      saveState();
+      render();
+      showToast('조건을 기본값으로 되돌렸어요.');
+    });
+
+    els.checkBtn.addEventListener('click', function () {
+      state.lastChecked = todayISO();
+      saveState();
+      render();
+      showToast('확인일을 오늘로 갱신했어요. 공개 페이지를 직접 확인한 뒤 눌러 주세요.');
+    });
+
+    els.logForm.addEventListener('submit', addLogEntry);
+  }
+
+  function syncControls() {
+    els.age.value = state.inputs.age;
+    els.play.value = state.inputs.play;
+    els.time.value = state.inputs.time;
+    els.origin.value = state.inputs.origin;
+    els.travel.value = state.inputs.travel;
+    els.party.value = state.inputs.party;
+  }
+
+  function onInputChange() {
+    saveState();
+    render();
+  }
+
+  function ageFits(place, range) {
+    if (place.ageMin === 0 && place.ageMax === null) return true;
+    var low = place.ageMax === null ? Infinity : place.ageMax;
+    return place.ageMin <= range.max && low >= range.min;
+  }
+
+  function matchesPlay(place, play) {
+    if (play === 'all') return true;
+    return place.tags.indexOf(play) !== -1;
+  }
+
+  function matchesTime(place, time) {
+    if (time === 'all' || time === 'weekday' || time === 'weekend') return true;
+    return !place.closedSunday;
+  }
+
+  function buildCandidates() {
+    var range = ageRange(state.inputs.age);
+    var maxTravel = Number(state.inputs.travel);
+
+    return PLACES.filter(function (place) {
+      if (!ageFits(place, range)) return false;
+      if (!matchesPlay(place, state.inputs.play)) return false;
+      if (!matchesTime(place, state.inputs.time)) return false;
+      if (maxTravel && travelMinutes(place, state.inputs.origin) > maxTravel) return false;
+      return true;
+    }).map(function (place) {
+      var reasons = [];
+      var score = 0;
+
+      if (place.ageMin === 0) {
+        reasons.push('나이 안내를 방문 전에 확인해 주세요.');
+        score += 4;
+      } else if (place.ageMin <= range.min && (place.ageMax === null || place.ageMax >= range.max)) {
+        reasons.push('아이 나이 범위에 맞아요.');
+        score += 20;
+      } else {
+        reasons.push('아이 나이와 일부 겹쳐요. 방문 전 확인해 주세요.');
+        score += 8;
+      }
+      if (place.ageCaution) reasons.push(place.ageCaution);
+
+      if (state.inputs.play !== 'all') {
+        reasons.push('선호 놀이 유형 "' + state.inputs.play + '"과 맞아요.');
+        score += 15;
+      } else {
+        reasons.push('놀이 유형 조건은 전체로 보았어요.');
+        score += 5;
+      }
+
+      if (state.inputs.time === 'sunday') {
+        if (place.closedSunday) reasons.push('일요일 휴무예요.');
+        else reasons.push('일요일 방문 가능으로 표시돼요.');
+        score += place.closedSunday ? 0 : 6;
+      } else {
+        reasons.push('방문 시기 조건은 대체로 맞아요. 예약 오픈일을 확인하세요.');
+        score += 4;
+      }
+
+      var minutes = travelMinutes(place, state.inputs.origin);
+      reasons.push('대략 ' + minutes + '분 이동(출발지 ' + (state.inputs.origin === 'all' ? '전체' : state.inputs.origin) + ' 기준).');
+      score += 5;
+
+      var fee = feeFor(place, state.inputs.party);
+      reasons.push('예상 요금 ' + formatWon(fee) + ' (' + partyLabel(state.inputs.party) + ' 기준).');
+      score += fee === 0 ? 12 : fee <= 10000 ? 8 : 3;
+
+      if (place.type === '무료 체험') score += 4;
+
+      return { place: place, fee: fee, minutes: minutes, score: score, reasons: reasons };
+    }).sort(function (a, b) {
+      return b.score - a.score;
+    });
+  }
+
+  function badgeForType(place) {
+    if (place.type === '무료 체험') return '<span class="badge teal">무료 체험</span>';
+    return '<span class="badge blue">예약</span>';
+  }
+
+  function placeCard(item, index) {
+    var place = item.place;
+    var status = statusFor(place.id);
+    var top = index < 2 ? ' top' : '';
+    var caution = place.ageCaution
+      ? '<span class="badge amber">확인 필요</span>'
+      : '';
+
+    var actionReserved = status === 'reserved'
+      ? '<button type="button" class="btn active-amber small" data-action="reserved" data-id="' + place.id + '" aria-pressed="true">신청완료</button>'
+      : '<button type="button" class="btn small" data-action="reserved" data-id="' + place.id + '">신청완료</button>';
+
+    var actionVisited = status === 'visited'
+      ? '<button type="button" class="btn active-green small" data-action="visited" data-id="' + place.id + '" aria-pressed="true">다녀옴</button>'
+      : '<button type="button" class="btn small" data-action="visited" data-id="' + place.id + '">다녀옴</button>';
+
+    var area = place.region === place.district ? place.region : place.region + ' ' + place.district;
+    var why = item.reasons[0] + (state.inputs.play === 'all' ? '' : ' 고른 놀이 유형(' + state.inputs.play + ')에도 맞아요.');
+
+    return '' +
+      '<article class="place' + top + '" data-place-id="' + place.id + '">' +
+        (place.image ? '<img class="place-photo" src="' + escapeHtml(place.image) + '" alt="' + escapeHtml(place.name) + ' 대표 사진" loading="lazy" onerror="this.remove()">' : '') +
+        '<div class="place-head">' +
+          '<h3>' + escapeHtml(place.name) + '</h3>' +
+          '<div>' + badgeForType(place) + ' ' + caution + '</div>' +
+        '</div>' +
+        '<p class="place-why">' + escapeHtml(why) + '</p>' +
+        '<p class="place-facts"><strong>' + formatWon(item.fee) + '</strong> · 약 ' + item.minutes + '분 · ' + escapeHtml(area) + '</p>' +
+        '<p class="place-meta">예약: ' + escapeHtml(place.schedule) + '</p>' +
+        '<details class="place-more">' +
+          '<summary>자세히 보기</summary>' +
+          '<p class="place-meta">대상 나이: ' + escapeHtml(place.ageText) + '</p>' +
+          (place.ageCaution ? '<p class="place-meta">' + escapeHtml(place.ageCaution) + '</p>' : '') +
+          '<p class="place-meta">놀이 유형: ' + escapeHtml(place.tags.join(', ')) + '</p>' +
+          '<p class="place-meta">요금 기준: ' + escapeHtml(place.costText) + ' (' + escapeHtml(partyLabel(state.inputs.party)) + ')</p>' +
+          (place.image ? '<p class="place-meta">사진: <a class="link" href="' + escapeHtml(place.imageSource) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(place.imageCredit) + '</a> · ' + escapeHtml(place.imageLicense) + ' (크기 조정)</p>' : '') +
+          '<p class="place-meta">출처(' + escapeHtml(place.sourceGrade) + '): <a class="link" href="' + escapeHtml(place.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(place.sourceName) + '</a> · 확인일 ' + place.checked + '</p>' +
+        '</details>' +
+        cardReview(place.id) +
+        '<div class="place-actions">' + actionReserved + ' ' + actionVisited + '</div>' +
+      '</article>';
+  }
+
+  function renderPlaces() {
+    var items = buildCandidates();
+    var range = ageRange(state.inputs.age);
+
+    els.filterLine.textContent = '조건: ' + range.label +
+      ' · ' + (state.inputs.play === 'all' ? '놀이 유형 전체' : state.inputs.play) +
+      ' · ' + (state.inputs.time === 'all' ? '시기 전체' : state.inputs.time) +
+      ' · 출발지 ' + (state.inputs.origin === 'all' ? '전체' : state.inputs.origin) +
+      ' · ' + (state.inputs.travel === 'none' ? '이동 제한 없음' : Number(state.inputs.travel) + '분 이내') +
+      ' · ' + partyLabel(state.inputs.party);
+
+    if (items.length === 0) {
+      els.resultCount.textContent = '추천 0곳';
+      els.placeList.innerHTML = '<div class="empty"><strong>지금 조건에 맞는 장소가 없어요.</strong><br><br>이동 시간을 늘리거나 놀이 유형을 "전체"로 바꿔 보세요.<br><br><button type="button" class="btn primary small" id="empty-reset">조건 초기화</button></div>';
+      var reset = document.getElementById('empty-reset');
+      if (reset) reset.addEventListener('click', function () {
+        state.inputs = { age: '3-4', play: 'all', time: 'all', origin: 'all', travel: 'none', party: '2-1' };
+        syncControls();
+        saveState();
+        render();
+        showToast('조건을 기본값으로 되돌렸어요.');
+      });
+      return;
+    }
+
+    els.resultCount.textContent = '추천 ' + items.length + '곳';
+    els.placeList.innerHTML = items.map(function (item, index) {
+      return placeCard(item, index);
+    }).join('');
+
+    Array.prototype.forEach.call(els.placeList.querySelectorAll('[data-action]'), function (button) {
+      button.addEventListener('click', function () {
+        var placeId = button.dataset.id;
+        var action = button.dataset.action;
+        var current = statusFor(placeId);
+        var target = action === 'reserved' ? 'reserved' : 'visited';
+        if (!confirmReviewDelete(function (entry) { return entry.placeId === placeId; })) return;
+
+        if (current === target) {
+          state.entries = state.entries.filter(function (entry) { return entry.placeId !== placeId; });
+          showToast((placeById(placeId) || {}).name + ' 기록을 지웠어요.');
+        } else {
+          var place = placeById(placeId);
+          state.entries = state.entries.filter(function (entry) { return entry.placeId !== placeId; });
+          state.entries.push({
+            id: 'entry-' + Date.now() + '-' + Math.random().toString(16).slice(2, 8),
+            placeId: place.id,
+            placeName: place.name,
+            kind: target === 'reserved' ? 'reservation' : 'visit',
+            date: todayISO(),
+            memo: target === 'visited' ? '카드에서 다녀옴 표시' : ''
+          });
+          showToast((target === 'visited' ? '다녀옴으로 기록했어요: ' : '신청완료로 기록했어요: ') + place.name);
+        }
+
+        saveState();
+        render();
+      });
+    });
+  }
+
+  function renderLog() {
+    var entries = state.entries.slice().sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date));
+    });
+
+    els.logCount.textContent = '전체 ' + entries.length + '건';
+    els.logBody.innerHTML = entries.map(function (entry) {
+      var kindBadge = entry.kind === 'visit'
+        ? '<span class="badge green">다녀옴</span>'
+        : '<span class="badge amber">신청완료</span>';
+      var memo = entry.memo ? escapeHtml(entry.memo) : '<span class="muted">-</span>';
+      return '<tr>' +
+        '<td>' + kindBadge + '</td>' +
+        '<td>' + escapeHtml(entry.placeName) + '</td>' +
+        '<td>' + escapeHtml(formatDate(entry.date)) + '</td>' +
+        '<td>' + memo + '</td>' +
+        '<td><button type="button" class="btn danger small" data-delete-entry="' + escapeHtml(entry.id) + '">삭제</button></td>' +
+      '</tr>';
+    }).join('');
+
+    Array.prototype.forEach.call(els.logBody.querySelectorAll('[data-delete-entry]'), function (button) {
+      button.addEventListener('click', function () {
+        var id = button.dataset.deleteEntry;
+        if (!confirmReviewDelete(function (entry) { return entry.id === id; })) return;
+        state.entries = state.entries.filter(function (entry) { return entry.id !== id; });
+        saveState();
+        render();
+        showToast('기록을 삭제했어요.');
+      });
+    });
+
+    document.getElementById('log-table-wrap').hidden = entries.length === 0;
+    els.logEmpty.textContent = entries.length === 0
+      ? '아직 기록이 없어요. 신청했거나 다녀온 곳을 추가해 보세요.'
+      : '';
+  }
+
+  function renderFreshness() {
+    var days = daysBetween(state.lastChecked, todayISO());
+    var next = new Date(parseISO(state.lastChecked));
+    next.setDate(next.getDate() + 7);
+    var nextText = toISO(next);
+
+    var label = 'D+' + (days === null ? '-' : days);
+    if (days === null) {
+      els.kpiFresh.textContent = '-';
+      els.kpiFreshSub.textContent = '확인일을 확인해 주세요';
+      els.freshnessChip.className = 'fresh old';
+      els.freshnessText.textContent = '확인일을 확인해 주세요';
+      return;
+    }
+
+    var cls = 'fresh';
+    if (days > 14) cls += ' old';
+    else if (days > 7) cls += ' stale';
+
+    els.freshnessChip.className = cls;
+    els.freshnessText.textContent = '마지막 확인 ' + formatDate(state.lastChecked) + ' · ' + label;
+
+    if (days <= 7) {
+      els.kpiFresh.textContent = '신선';
+      els.kpiFreshSub.textContent = 'D+' + days + ' · 다음 확인 ' + nextText;
+    } else if (days <= 14) {
+      els.kpiFresh.textContent = '보통';
+      els.kpiFreshSub.textContent = 'D+' + days + ' · 다음 확인 ' + nextText;
+    } else {
+      els.kpiFresh.textContent = '갱신 필요';
+      els.kpiFreshSub.textContent = 'D+' + days + ' · 다음 확인 ' + nextText;
+    }
+  }
+
+  function renderKpis() {
+    var reserved = state.entries.filter(function (entry) { return entry.kind === 'reservation'; }).length;
+    var visited = state.entries.filter(function (entry) { return entry.kind === 'visit'; }).length;
+    var total = reserved + visited;
+    var progress = total === 0 ? 0 : Math.round(visited / total * 100);
+
+    els.kpiTotal.textContent = String(total);
+    els.kpiReserved.textContent = String(reserved);
+    els.kpiVisited.textContent = String(visited);
+    els.kpiProgress.textContent = progress + '%';
+    els.kpiProgressSub.textContent = '다녀옴 ' + visited + ' / 전체 ' + total;
+    els.progressFill.style.width = progress + '%';
+    els.kpiSub.textContent = '전체 ' + total + '건 · 신청완료 ' + reserved + '건 · 다녀옴 ' + visited + '건';
+  }
+
+  // 기록 저장 주소: 웹서비스로 바꿀 때 구글 스프레드시트 연결 주소로 교체
+  var RECORDS_API = '/api/records';
+  var computerReady = false;
+  var saveQueue = Promise.resolve();
+
+  function showSaveStatus(text) {
+    document.getElementById('save-status').textContent = text;
+  }
+
+  function saveToComputer() {
+    if (!computerReady) return;
+    var body = JSON.stringify({ entries: state.entries });
+    saveQueue = saveQueue.then(function () {
+      return fetch(RECORDS_API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: body });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('save');
+      showSaveStatus('기록이 내 컴퓨터에 자동 저장돼요.');
+    }).catch(function () {
+      showSaveStatus('내 컴퓨터에 저장하지 못했어요. 저장 프로그램이 켜져 있는지 확인해 주세요.');
+    });
+  }
+
+  function initStorage() {
+    if (location.protocol === 'file:') {
+      showSaveStatus('지금은 이 브라우저에만 저장돼요. start.bat으로 열면 내 컴퓨터에 저장돼요.');
+      return;
+    }
+    fetch(RECORDS_API).then(function (res) {
+      if (!res.ok) throw new Error('load');
+      return res.json();
+    }).then(function (data) {
+      computerReady = true;
+      if (Array.isArray(data.entries)) {
+        state.entries = data.entries;
+        saveState();
+        render();
+      } else {
+        saveToComputer();
+      }
+    }).catch(function () {
+      showSaveStatus('내 컴퓨터의 기록을 불러오지 못했어요. 저장 프로그램을 확인해 주세요.');
+    });
+  }
+
+  var REACTIONS = ['신나게 놀았어요', '보통', '금방 지루해했어요'];
+  var AGAIN = ['또 갈래요', '한 번이면 충분해요'];
+  var openReviewId = '';
+
+  function starText(count) {
+    var stars = Math.max(0, Math.min(5, Math.round(Number(count) || 0)));
+    return '★★★★★'.slice(0, stars) + '☆☆☆☆☆'.slice(stars);
+  }
+
+  function reviewSummary(review) {
+    var parts = [];
+    if (review.stars) parts.push(starText(review.stars));
+    if (review.reaction) parts.push(review.reaction);
+    if (review.again) parts.push(review.again);
+    if (review.text) parts.push('"' + review.text + '"');
+    return parts.join(' · ');
+  }
+
+  function cardReview(placeId) {
+    var visits = state.entries.filter(function (entry) {
+      return entry.placeId === placeId && entry.kind === 'visit';
+    });
+    if (visits.length === 0) return '';
+    var summary = reviewSummary(visits[visits.length - 1].review || {});
+    if (!summary) return '<p class="card-review"><a class="link" href="#review-box">후기 남기기</a></p>';
+    return '<p class="card-review">우리 가족: ' + escapeHtml(summary) + '</p>';
+  }
+
+  function hasReview(match) {
+    return state.entries.some(function (entry) {
+      return match(entry) && entry.review && reviewSummary(entry.review) !== '';
+    });
+  }
+
+  function confirmReviewDelete(match) {
+    return !hasReview(match) || window.confirm('이 기록에 남긴 후기도 함께 지워져요. 계속할까요?');
+  }
+
+  function choiceButtons(entry, field, options) {
+    var review = entry.review || {};
+    return options.map(function (option) {
+      var selected = review[field] === option;
+      return '<button type="button" class="btn small choice" data-review-id="' + escapeHtml(entry.id) + '" data-field="' + field +
+        '" data-value="' + escapeHtml(option) + '" aria-pressed="' + selected + '">' + escapeHtml(option) + '</button>';
+    }).join('');
+  }
+
+  function renderReviews() {
+    var box = document.getElementById('review-box');
+    var visits = state.entries.filter(function (entry) { return entry.kind === 'visit'; }).reverse();
+    box.hidden = visits.length === 0;
+    box.innerHTML = visits.map(function (entry) {
+      var review = entry.review || {};
+      var done = review.stars && review.reaction && review.again;
+      var open = !done || entry.id === openReviewId;
+      var stars = [1, 2, 3, 4, 5].map(function (count) {
+        return '<button type="button" class="star' + (count <= (review.stars || 0) ? ' on' : '') + '" data-review-id="' + escapeHtml(entry.id) +
+          '" data-field="stars" data-value="' + count + '" aria-label="별점 ' + count + '점" aria-pressed="' + (count === review.stars) + '">★</button>';
+      }).join('');
+      return '<details class="review"' + (open ? ' open' : '') + '>' +
+        '<summary>' + escapeHtml(entry.placeName) + (done ? ' · ' + starText(review.stars) : ', 어땠어요?') + '</summary>' +
+        '<div class="review-line"><span>별점</span><div>' + stars + '</div></div>' +
+        '<div class="review-line"><span>아이 반응</span><div>' + choiceButtons(entry, 'reaction', REACTIONS) + '</div></div>' +
+        '<div class="review-line"><span>다시 갈까</span><div>' + choiceButtons(entry, 'again', AGAIN) + '</div></div>' +
+        '<label class="review-line"><span>한 줄 후기</span><input type="text" maxlength="100" data-review-text="' + escapeHtml(entry.id) +
+          '" value="' + escapeHtml(review.text || '') + '" placeholder="선택 사항 (아이 이름은 적지 마세요)"></label>' +
+        '<div class="review-actions"><button type="button" class="btn primary small" data-review-done="' + escapeHtml(entry.id) + '">후기 저장</button></div>' +
+        '</details>';
+    }).join('');
+  }
+
+  function initReviews() {
+    var box = document.getElementById('review-box');
+    function find(id) {
+      return state.entries.filter(function (entry) { return entry.id === id; })[0];
+    }
+    box.addEventListener('click', function (event) {
+      var doneButton = event.target.closest('[data-review-done]');
+      if (doneButton) {
+        var doneEntry = find(doneButton.dataset.reviewDone);
+        if (!doneEntry) return;
+        var review = doneEntry.review = doneEntry.review || {};
+        review.text = doneButton.closest('.review').querySelector('[data-review-text]').value.trim();
+        openReviewId = '';
+        saveState();
+        render();
+        showToast(review.stars && review.reaction && review.again
+          ? '후기를 저장했어요: ' + doneEntry.placeName
+          : '별점, 아이 반응, 다시 갈지를 모두 골라 주세요.');
+        return;
+      }
+      var button = event.target.closest('[data-review-id]');
+      var entry = button && find(button.dataset.reviewId);
+      if (!entry) return;
+      var field = button.dataset.field;
+      entry.review = entry.review || {};
+      entry.review[field] = field === 'stars' ? Number(button.dataset.value) : button.dataset.value;
+      openReviewId = entry.id;
+      saveState();
+      render();
+    });
+    box.addEventListener('change', function (event) {
+      var entry = find(event.target.dataset.reviewText);
+      if (!entry) return;
+      entry.review = entry.review || {};
+      entry.review.text = event.target.value.trim();
+      saveState();
+      window.setTimeout(renderPlaces, 300);
+    });
+  }
+
+  function render() {
+    renderPlaces();
+    renderLog();
+    renderReviews();
+    renderKpis();
+    renderFreshness();
+  }
+
+  function addLogEntry(event) {
+    event.preventDefault();
+
+    var placeName = els.logPlace.value.trim();
+    var kind = els.logKind.value;
+    var date = els.logDate.value;
+    var memo = els.logMemo.value.trim();
+
+    if (!placeName) {
+      els.logError.textContent = '장소 이름을 입력하거나 목록에서 골라 주세요.';
+      els.logPlace.focus();
+      return;
+    }
+    if (!date) {
+      els.logError.textContent = '날짜를 선택해 주세요.';
+      els.logDate.focus();
+      return;
+    }
+    els.logError.textContent = '';
+
+    var matched = PLACES.filter(function (place) { return place.name === placeName; })[0];
+
+    if (kind === 'visit') {
+      state.entries = state.entries.filter(function (entry) {
+        return !(entry.kind === 'reservation' && entry.placeName === placeName);
+      });
+    }
+
+    state.entries.push({
+      id: 'entry-' + Date.now() + '-' + Math.random().toString(16).slice(2, 8),
+      placeId: matched ? matched.id : 'custom-' + Date.now(),
+      placeName: placeName,
+      kind: kind,
+      date: date,
+      memo: memo
+    });
+
+    saveState();
+    els.logForm.reset();
+    els.logDate.value = todayISO();
+    render();
+    showToast('기록을 추가했어요.');
+  }
+
+  var toastTimer = null;
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 2600);
+  }
+
+  function init() {
+    var now = new Date();
+    els.todayText.textContent = '오늘 ' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+    initControls();
+    initReviews();
+    render();
+    initStorage();
+  }
+
+  init();
+})();
+</script>
+<script id="quick-filter">
+(function () {
+  var list = document.getElementById('place-list');
+  var tests = [
+    ['전체', function () { return true; }],
+    ['무료', function (card) { return card.querySelector('.place-facts strong').textContent.trim() === '무료'; }],
+    ['예약 필요', function (card) { return card.textContent.indexOf('사전 예약') >= 0; }],
+    ['다녀온 곳', function (card) { return !!card.querySelector('[data-action="visited"][aria-pressed="true"]'); }]
+  ];
+  var current = 0;
+  var bar = document.createElement('div');
+  var empty = document.createElement('p');
+  bar.className = 'quick';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', '추천 장소 골라 보기');
+  empty.className = 'quick-empty';
+  empty.textContent = '여기에 해당하는 곳이 아직 없어요.';
+  tests.forEach(function (test, index) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', function () { current = index; update(); });
+    bar.appendChild(button);
+  });
+  list.before(bar);
+  list.after(empty);
+
+  function update() {
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.place'));
+    tests.forEach(function (test, index) {
+      bar.children[index].textContent = test[0] + ' ' + cards.filter(test[1]).length;
+      bar.children[index].setAttribute('aria-pressed', String(index === current));
+    });
+    cards.forEach(function (card) { card.hidden = !tests[current][1](card); });
+    bar.hidden = !cards.length;
+    empty.hidden = !cards.length || cards.some(function (card) { return !card.hidden; });
+  }
+
+  new MutationObserver(update).observe(list, { childList: true });
+  update();
+})();
+</script>
+</body>
+</html>
